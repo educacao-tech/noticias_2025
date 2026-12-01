@@ -73,7 +73,8 @@ var EMBEDDED_NEWS = [
             "clap": 0,
             "idea": 0,
             "party": 0
-        }
+        },
+        "inCarousel": true
     },
     {
         "published": true,

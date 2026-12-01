@@ -372,12 +372,15 @@ const App = {
             if (titleEl) titleEl.textContent = article.title;
 
             // Galeria e imagens
-            const allImages = [article.imageUrl, ...(article.gallery || [])].filter(Boolean);
+            const allImages = [article.imageUrl, ...(article.gallery || [])]
+                .filter(Boolean)
+                .map(url => App.news.resolveImageUrl(url));
             const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1000&q=80';
             const mainImgEl = document.getElementById('reader-main-img');
             if (mainImgEl) {
                 mainImgEl.src = allImages[0] || fallbackImg;
                 mainImgEl.alt = article.altText || article.title;
+                mainImgEl.onerror = () => { mainImgEl.src = fallbackImg; };
             }
 
             const stripEl = document.getElementById('reader-gallery-strip');
@@ -944,10 +947,24 @@ const App = {
             this.renderPagination(totalPages);
         },
 
+        resolveImageUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (!trimmed) return '';
+            // Converte '/uploads/...' em 'uploads/...' para funcionar em HTTP, file:/// e subpastas
+            if (trimmed.startsWith('/uploads/')) {
+                return trimmed.slice(1);
+            }
+            return trimmed;
+        },
+
         buildHeroSlideHtml(article, index, isActive) {
             const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&q=80';
             const readingTime = this.calcReadingTime(article.description);
-            const allImages = [article.imageUrl, ...(article.gallery || [])].filter(Boolean);
+            const allImages = [article.imageUrl, ...(article.gallery || [])]
+                .filter(Boolean)
+                .map(url => this.resolveImageUrl(url));
+            const mainImage = allImages[0] || fallbackImg;
             const encodedGallery = encodeURIComponent(JSON.stringify(allImages));
             const safeTitle = (article.title || '').replace(/'/g, "\\'");
 
@@ -980,7 +997,7 @@ const App = {
                             <div class="hero-img-wrapper card-img-container"
                                  onclick="App.reader.open('${article.id}')"
                                  title="Clique para ler a matéria completa e ver as fotos">
-                                <img src="${article.imageUrl || fallbackImg}" alt="${article.altText || article.title}" onerror="this.src='${fallbackImg}'">
+                                <img src="${mainImage}" alt="${article.altText || article.title}" onerror="this.onerror=null; this.src='${fallbackImg}'">
                                 <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
                                 ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                             </div>
@@ -1058,7 +1075,10 @@ const App = {
             const readingTime = this.calcReadingTime(article.description);
             const encodedText = encodeURIComponent(`${article.title}. ${article.description}`);
             const encodedShare = encodeURIComponent(`${article.title} - ${article.link}`);
-            const allImages = [article.imageUrl, ...(article.gallery || [])].filter(Boolean);
+            const allImages = [article.imageUrl, ...(article.gallery || [])]
+                .filter(Boolean)
+                .map(url => this.resolveImageUrl(url));
+            const mainImage = allImages[0] || fallbackImg;
             const encodedGallery = encodeURIComponent(JSON.stringify(allImages));
             const safeTitle = (article.title || '').replace(/'/g, "\\'");
 
@@ -1082,10 +1102,10 @@ const App = {
             return `
                 <article class="news-card">
                     <div class="card-img-container" onclick="App.reader.open('${article.id}')" title="Clique para ler a notícia completa">
-                        <img src="${article.imageUrl || fallbackImg}"
+                        <img src="${mainImage}"
                              alt="${article.altText || article.title}"
                              loading="lazy"
-                             onerror="this.src='${fallbackImg}'">
+                             onerror="this.onerror=null; this.src='${fallbackImg}'">
                         <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
                         ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                     </div>

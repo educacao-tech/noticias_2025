@@ -1502,6 +1502,31 @@ html[data-theme="dark"] #login-section {
     box-shadow: none;
 }
 
+.hero-carousel .hero-media-wrapper {
+    min-height: 380px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.hero-carousel .hero-img-wrapper {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 380px;
+    height: 100%;
+}
+
+.hero-carousel .hero-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    min-height: 380px;
+    max-height: 520px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    opacity: 1;
+}
+
 .hero-carousel-progress-bar {
     position: absolute;
     top: 0;
@@ -1659,6 +1684,12 @@ html[data-theme="dark"] #login-section {
 }
 
 @media (max-width: 900px) {
+    .hero-carousel .hero-media-wrapper,
+    .hero-carousel .hero-img-wrapper,
+    .hero-carousel .hero-img-wrapper img {
+        min-height: 240px;
+        height: 260px;
+    }
     .hero-carousel-nav {
         width: 36px;
         height: 36px;

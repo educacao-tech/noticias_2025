@@ -1,4 +1,4 @@
-const CACHE_NAME = 'escola-noticias-v1';
+const CACHE_NAME = 'escola-noticias-v2';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -37,38 +37,21 @@ self.addEventListener('fetch', (event) => {
     // Ignora chamadas com POST ou de outros métodos
     if (event.request.method !== 'GET') return;
 
-    // Para chamadas de API ou notícias: busca na rede primeiro
-    if (event.request.url.includes('/api/')) {
-        event.respondWith(
-            fetch(event.request)
-                .catch(() => caches.match(event.request))
-        );
-        return;
-    }
-
-    // Para arquivos estáticos: Cache-first com revalidação
+    // Para chamadas de API, uploads, HTML, CSS e JS: busca na rede primeiro (evita cache antigo)
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-                // Atualiza em background
-                fetch(event.request).then((networkResponse) => {
-                    if (networkResponse && networkResponse.status === 200) {
-                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
-                    }
-                }).catch(() => {});
-                return cachedResponse;
-            }
-            return fetch(event.request).then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200) {
+        fetch(event.request)
+            .then((networkResponse) => {
+                if (networkResponse && networkResponse.status === 200 && !event.request.url.includes('/api/')) {
                     const responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
                 }
                 return networkResponse;
-            });
-        }).catch(() => {
-            if (event.request.headers.get('accept')?.includes('text/html')) {
-                return caches.match('./index.html');
-            }
-        })
+            })
+            .catch(() => caches.match(event.request).then((cached) => {
+                if (cached) return cached;
+                if (event.request.headers.get('accept')?.includes('text/html')) {
+                    return caches.match('./index.html');
+                }
+            }))
     );
 });
