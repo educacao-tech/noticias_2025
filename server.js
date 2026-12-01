@@ -16,6 +16,21 @@ const USERS_FILE = path.join(__dirname, 'users.json');
 const NEWS_FILE = path.join(__dirname, 'news.json');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const BACKUPS_DIR = path.join(__dirname, 'backups');
+const PUBLIC_UPLOADS_BASE = process.env.PUBLIC_UPLOADS_BASE || 'https://raw.githubusercontent.com/educacao-tech/noticias_2025/main/uploads';
+
+// Converte caminhos locais (/uploads/...) em URLs públicas absolutas do GitHub
+// para que portais externos (ex: carrossel no site principal) carreguem as imagens sem erro 404.
+function toPublicUploadUrl(url) {
+    if (!url || typeof url !== 'string') return url;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('/uploads/')) {
+        return `${PUBLIC_UPLOADS_BASE}/${trimmed.slice('/uploads/'.length)}`;
+    }
+    if (trimmed.startsWith('uploads/')) {
+        return `${PUBLIC_UPLOADS_BASE}/${trimmed.slice('uploads/'.length)}`;
+    }
+    return trimmed;
+}
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(bodyParser.json({ limit: '50mb' }));
@@ -80,7 +95,13 @@ async function initNewsFile() {
 
 // Salva news.json e sincroniza news-data.js para suporte a visualização direta (file:///)
 async function saveNewsFile(news) {
-    const jsonStr = JSON.stringify(news, null, 4);
+    const normalized = Array.isArray(news) ? news.map(item => ({
+        ...item,
+        imageUrl: toPublicUploadUrl(item.imageUrl),
+        gallery: Array.isArray(item.gallery) ? item.gallery.map(toPublicUploadUrl) : []
+    })) : news;
+
+    const jsonStr = JSON.stringify(normalized, null, 4);
     await fs.writeFile(NEWS_FILE, jsonStr, 'utf8');
     try {
         const jsContent = `var EMBEDDED_NEWS = ${jsonStr};\nif (typeof window !== 'undefined') window.EMBEDDED_NEWS = EMBEDDED_NEWS;\nif (typeof module !== 'undefined' && module.exports) module.exports = EMBEDDED_NEWS;\n`;
