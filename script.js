@@ -4,6 +4,7 @@ const App = {
         this.accessibility.init();
         this.pwa.init();
         this.lightbox.init();
+        this.reader.init();
         await this.news.init();
         this.filter.init();
         this.ui.init();
@@ -328,13 +329,174 @@ const App = {
     },
 
     /**
+     * Módulo Leitor de Notícia Completa (Modo Imersivo).
+     */
+    reader: {
+        modal: null,
+        currentArticle: null,
+
+        init() {
+            this.modal = document.getElementById('reader-modal');
+            if (!this.modal) return;
+
+            this.modal.addEventListener('click', (e) => {
+                if (e.target === this.modal) this.close();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.modal.classList.contains('active')) {
+                    this.close();
+                }
+            });
+        },
+
+        open(articleId) {
+            const article = App.news.allNews.find(n => n.id === articleId);
+            if (!article) return;
+            this.currentArticle = article;
+            App.views.record(article.id);
+
+            const catEl = document.getElementById('reader-category');
+            if (catEl) catEl.textContent = '📂 ' + (article.category || 'Geral');
+
+            const dateEl = document.getElementById('reader-date');
+            if (dateEl) dateEl.textContent = '📅 ' + (article.displayDate || article.date);
+
+            const viewsEl = document.getElementById('reader-views');
+            if (viewsEl) viewsEl.textContent = `👁️ ${(article.views || 0)} acessos`;
+
+            const timeEl = document.getElementById('reader-reading-time');
+            if (timeEl) timeEl.textContent = '⏱️ ' + App.news.calcReadingTime(article.description);
+
+            const titleEl = document.getElementById('reader-title');
+            if (titleEl) titleEl.textContent = article.title;
+
+            // Galeria e imagens
+            const allImages = [article.imageUrl, ...(article.gallery || [])].filter(Boolean);
+            const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=1000&q=80';
+            const mainImgEl = document.getElementById('reader-main-img');
+            if (mainImgEl) {
+                mainImgEl.src = allImages[0] || fallbackImg;
+                mainImgEl.alt = article.altText || article.title;
+            }
+
+            const stripEl = document.getElementById('reader-gallery-strip');
+            if (stripEl) {
+                if (allImages.length > 1) {
+                    stripEl.style.display = 'flex';
+                    stripEl.innerHTML = allImages.map((img, idx) => `
+                        <button type="button" class="reader-thumb-btn ${idx === 0 ? 'active' : ''}" 
+                                onclick="App.reader.switchImage('${img}', this, ${idx})" 
+                                title="Ver foto ${idx + 1}">
+                            <img src="${img}" alt="Miniatura ${idx + 1}" onerror="this.src='${fallbackImg}'">
+                        </button>
+                    `).join('');
+                } else {
+                    stripEl.style.display = 'none';
+                    stripEl.innerHTML = '';
+                }
+            }
+
+            // Botão oficial externo
+            const extBtn = document.getElementById('reader-external-btn');
+            if (extBtn) {
+                if (article.link && article.link !== '#' && article.link.trim() !== '') {
+                    extBtn.href = article.link;
+                    extBtn.classList.remove('hidden');
+                } else {
+                    extBtn.classList.add('hidden');
+                }
+            }
+
+            // WhatsApp Share
+            const waBtn = document.getElementById('reader-whatsapp-btn');
+            if (waBtn) {
+                const shareText = encodeURIComponent(`${article.title} - ${article.link && article.link !== '#' ? article.link : window.location.href}`);
+                waBtn.href = `https://api.whatsapp.com/send?text=${shareText}`;
+            }
+
+            // Corpo da notícia formatado
+            const bodyEl = document.getElementById('reader-body');
+            if (bodyEl) {
+                bodyEl.innerHTML = App.news.formatDescription(article.description);
+            }
+
+            // Reações
+            this.renderReactions(article);
+
+            if (this.modal) this.modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        },
+
+        switchImage(url, btnEl, index) {
+            const mainImg = document.getElementById('reader-main-img');
+            if (mainImg) mainImg.src = url;
+            document.querySelectorAll('.reader-thumb-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+        },
+
+        zoomMainImage() {
+            if (!this.currentArticle) return;
+            const allImages = [this.currentArticle.imageUrl, ...(this.currentArticle.gallery || [])].filter(Boolean);
+            const mainImg = document.getElementById('reader-main-img');
+            const currentSrc = mainImg?.src || allImages[0];
+            let foundIdx = allImages.findIndex(img => currentSrc.includes(img) || img.includes(currentSrc));
+            if (foundIdx === -1) foundIdx = 0;
+            App.lightbox.open(allImages, foundIdx, this.currentArticle.title);
+        },
+
+        renderReactions(article) {
+            const container = document.getElementById('reader-reactions-container');
+            if (!container) return;
+            const reactions = article.reactions || { love: 0, clap: 0, idea: 0, party: 0 };
+            container.innerHTML = `
+                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'love', this)">
+                    <span class="emoji-icon">❤️</span> Adorei <span class="reaction-count">${reactions.love || 0}</span>
+                </button>
+                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'clap', this)">
+                    <span class="emoji-icon">👏</span> Parabéns <span class="reaction-count">${reactions.clap || 0}</span>
+                </button>
+                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'idea', this)">
+                    <span class="emoji-icon">💡</span> Inspirador <span class="reaction-count">${reactions.idea || 0}</span>
+                </button>
+                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'party', this)">
+                    <span class="emoji-icon">🎉</span> Comemorar <span class="reaction-count">${reactions.party || 0}</span>
+                </button>
+            `;
+        },
+
+        toggleSpeech() {
+            if (!this.currentArticle) return;
+            const text = `${this.currentArticle.title}. ${this.currentArticle.description}`;
+            App.speech.speak(encodeURIComponent(text));
+        },
+
+        copyCurrentLink() {
+            if (!this.currentArticle) return;
+            const url = this.currentArticle.link && this.currentArticle.link !== '#' 
+                ? this.currentArticle.link 
+                : window.location.href;
+            App.share.copy(url);
+        },
+
+        close() {
+            if (!this.modal) return;
+            this.modal.classList.remove('active');
+            document.body.style.overflow = '';
+            if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+        }
+    },
+
+    /**
      * Módulo de Carregamento, Filtragem e Paginação.
      */
     news: {
         allNews: [],
         filteredNews: [],
         currentPage: 1,
-        itemsPerPage: 8, // 8 notícias por página (2 linhas completas de 4 colunas)
+        itemsPerPage: 6, // 6 notícias por página (2 linhas completas no layout padrão de 3 colunas)
         currentCategory: 'all',
         currentYear: 'all',
         searchTerm: '',
@@ -349,9 +511,39 @@ const App = {
             if (!this.container) return;
 
             try {
-                const response = await fetch('news.json');
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const newsData = await response.json();
+                let newsData = null;
+
+                // 1. Tenta API do servidor caso esteja rodando sob HTTP
+                if (window.location.protocol.startsWith('http')) {
+                    try {
+                        const apiRes = await fetch('/api/news');
+                        if (apiRes.ok) {
+                            newsData = await apiRes.json();
+                        }
+                    } catch (_) {}
+
+                    // 2. Se a API falhar, tenta o arquivo news.json
+                    if (!newsData || !Array.isArray(newsData)) {
+                        try {
+                            const fileRes = await fetch('news.json');
+                            if (fileRes.ok) {
+                                newsData = await fileRes.json();
+                            }
+                        } catch (_) {}
+                    }
+                }
+
+                // 3. Fallback inteligente para dados embutidos (funciona offline ou via file:///)
+                if (!newsData || !Array.isArray(newsData) || newsData.length === 0) {
+                    if (window.EMBEDDED_NEWS && Array.isArray(window.EMBEDDED_NEWS) && window.EMBEDDED_NEWS.length > 0) {
+                        newsData = window.EMBEDDED_NEWS;
+                    }
+                }
+
+                if (!newsData || !Array.isArray(newsData) || newsData.length === 0) {
+                    throw new Error('Nenhuma fonte de dados de notícias disponível.');
+                }
+
                 this.processData(newsData);
                 this.setupCategoryPills();
                 this.setupYearFilter();
@@ -359,7 +551,12 @@ const App = {
             } catch (error) {
                 console.error('Falha ao carregar notícias:', error);
                 if (this.noResultsEl) {
-                    this.noResultsEl.textContent = 'Não foi possível carregar as notícias no momento.';
+                    this.noResultsEl.innerHTML = `
+                        <span>⚠️ Não foi possível carregar as notícias.</span><br>
+                        <small style="color: var(--light-text-color); margin-top: 6px; display: inline-block;">
+                            Se estiver acessando localmente, inicie o servidor com <code>npm start</code> ou acerte as permissões do navegador.
+                        </small>
+                    `;
                     this.noResultsEl.classList.remove('hidden');
                 }
             } finally {
@@ -368,7 +565,7 @@ const App = {
         },
 
         processData(newsData) {
-            const unique = Array.from(new Map(newsData.map(a => [a.link, a])).values());
+            const unique = Array.from(new Map(newsData.map(a => [a.id || a.link, a])).values());
             // Apenas notícias com status publicado
             this.allNews = unique
                 .filter(a => a.published !== false)
@@ -443,6 +640,13 @@ const App = {
             }
 
             this.filteredNews = list;
+
+            const badge = document.getElementById('news-count-badge');
+            if (badge) {
+                const count = this.filteredNews.length;
+                badge.textContent = `${count} ${count === 1 ? 'notícia encontrada' : 'notícias encontradas'}`;
+            }
+
             this.renderHeroAndGrid();
         },
 
@@ -528,38 +732,36 @@ const App = {
                 </div>
             ` : '';
 
-            const hasExternal = article.link && article.link !== '#' && article.link.trim() !== '';
-            const mainAction = hasExternal 
-                ? `href="${article.link}" target="_blank" rel="noopener noreferrer"`
-                : `href="#" onclick="event.preventDefault(); App.news.openGallery('${encodedGallery}', '${safeTitle}', 0); App.views.record('${article.id}');"`;
+            const hasExternal = Boolean(article.link && article.link !== '#' && article.link.trim() !== '');
+            const heroReadAction = `onclick="App.reader.open('${article.id}')"`;
             const heroBtnText = (article.readMoreText && article.readMoreText !== 'Leia Mais') 
                 ? `${article.readMoreText} →` 
-                : (hasExternal ? 'Ler matéria completa →' : '🖼️ Ver Galeria de Fotos →');
+                : '📖 Ler Matéria Completa →';
 
             this.heroContainer.innerHTML = `
                 <div class="hero-card">
                     <div class="hero-media-wrapper">
                         <div class="hero-img-wrapper card-img-container" 
-                             onclick="App.news.openGallery('${encodedGallery}', '${safeTitle}', 0); App.views.record('${article.id}');"
-                             title="Clique para ver a foto ampliada">
+                             onclick="App.reader.open('${article.id}')"
+                             title="Clique para ler a matéria completa e ver as fotos">
                             <img src="${article.imageUrl || fallbackImg}" alt="${article.altText || article.title}" onerror="this.src='${fallbackImg}'">
-                            ${allImages.length > 1 ? `<span class="badge-gallery-count">🖼️ +${allImages.length - 1} fotos</span>` : ''}
+                            <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
+                            ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                         </div>
                         ${galleryStripHtml}
                     </div>
                     <div class="hero-content">
                         <div class="hero-badge-row">
-                            <span class="badge-hero">⭐ Notícia em Destaque</span>
-                            <span class="badge-category">📂 ${article.category || 'Educação Básica'}</span>
-                            <span class="badge-views">👁️ ${article.views || 0} acessos</span>
+                            <span class="badge-hero">⭐ Destaque Especial</span>
                             <span class="reading-time">⏱️ ${readingTime}</span>
+                            <span class="badge-views">👁️ ${article.views || 0} acessos</span>
                         </div>
                         <h2 class="hero-title">
-                            <a ${mainAction} onclick="App.views.record('${article.id}')">${article.title}</a>
+                            <a href="javascript:void(0)" ${heroReadAction}>${article.title}</a>
                         </h2>
                         <time class="news-date" style="margin-bottom: 12px; font-weight: 600;">📅 ${article.displayDate || article.date}</time>
-                        <div class="hero-desc news-description">${this.formatDescription(article.description)}</div>
-                        <div class="reaction-bar" aria-label="Reações à matéria" style="margin-bottom: 12px;">
+                        <div class="hero-desc news-description" ${heroReadAction} style="cursor: pointer;">${this.formatDescription(article.description)}</div>
+                        <div class="reaction-bar" aria-label="Reações à matéria" style="margin-bottom: 14px;">
                             <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'love', this)" title="Adorei">
                                 <span class="emoji-icon">❤️</span>
                                 <span class="reaction-count">${(article.reactions && article.reactions.love) || 0}</span>
@@ -578,17 +780,24 @@ const App = {
                             </button>
                         </div>
                         <div class="hero-footer">
-                            <a ${mainAction} class="read-more" style="font-weight: 700; color: var(--primary-color);" onclick="App.views.record('${article.id}')">
-                                ${heroBtnText}
-                            </a>
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <button type="button" class="btn-card-read" ${heroReadAction} style="padding: 10px 18px; font-size: 0.95rem;">
+                                    ${heroBtnText}
+                                </button>
+                                ${hasExternal ? `
+                                    <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir página no portal da Prefeitura" style="padding: 10px 14px; font-size: 0.88rem;">
+                                        🌐 Site Oficial ↗
+                                    </a>
+                                ` : ''}
+                            </div>
                             <div style="display: flex; gap: 8px;">
-                                <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')">
+                                <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')" title="Ouvir em voz alta">
                                     🔊 Ouvir
                                 </button>
-                                <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + article.link)}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')">
+                                <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + article.link)}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')" title="Compartilhar">
                                     💬 WhatsApp
                                 </a>
-                                <button class="card-tool-btn" onclick="App.share.copy('${article.link}')">
+                                <button class="card-tool-btn" onclick="App.share.copy('${article.link}')" title="Copiar link">
                                     📋 Copiar
                                 </button>
                             </div>
@@ -633,36 +842,27 @@ const App = {
             ` : '';
 
             const hasExternal = article.link && article.link !== '#' && article.link.trim() !== '';
-            const mainAction = hasExternal 
-                ? `href="${article.link}" target="_blank" rel="noopener noreferrer"`
-                : `href="#" onclick="event.preventDefault(); App.news.openGallery('${encodedGallery}', '${safeTitle}', 0); App.views.record('${article.id}');"`;
-            const cardFooterText = (article.readMoreText && article.readMoreText !== 'Leia Mais') 
-                ? `${article.readMoreText} →` 
-                : (hasExternal ? 'Leia Mais →' : '🖼️ Ver Fotos →');
 
             return `
                 <article class="news-card">
-                    <div class="card-img-container" onclick="App.news.openGallery('${encodedGallery}', '${safeTitle}', 0); App.views.record('${article.id}');" title="Clique para ver a foto ampliada">
+                    <div class="card-img-container" onclick="App.reader.open('${article.id}')" title="Clique para ler a notícia completa">
                         <img src="${article.imageUrl || fallbackImg}"
                              alt="${article.altText || article.title}"
                              loading="lazy"
                              onerror="this.src='${fallbackImg}'">
-                        ${allImages.length > 1 ? `<span class="badge-gallery-count">🖼️ +${allImages.length - 1} fotos</span>` : ''}
+                        <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
+                        ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                     </div>
                     ${galleryStripHtml}
                     <div class="news-content">
                         <div class="card-meta">
-                            <span class="badge-category">📂 ${article.category || 'Geral'}</span>
-                            <span class="badge-views">👁️ ${article.views || 0}</span>
+                            <span class="news-date">📅 ${article.displayDate || article.date}</span>
                             <span class="reading-time">⏱️ ${readingTime}</span>
+                            <span class="badge-views">👁️ ${article.views || 0}</span>
                         </div>
-                        <time class="news-date" datetime="${article.date}" style="margin-bottom: 6px; font-weight: 600;">
-                            📅 ${article.displayDate || article.date}
-                        </time>
-                        <a ${mainAction} class="stretched-link" onclick="App.views.record('${article.id}')">
-                            <h3>${title}</h3>
-                        </a>
-                        <div class="news-description" style="font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px;">${this.formatDescription(description)}</div>
+                        <h3 class="news-title" onclick="App.reader.open('${article.id}')" title="Clique para ler a matéria completa">${title}</h3>
+                        <div class="news-description" onclick="App.reader.open('${article.id}')" style="cursor: pointer;">${this.formatDescription(description)}</div>
+                        
                         <div class="reaction-bar" aria-label="Reações à matéria" onclick="event.stopPropagation()">
                             <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'love', this)" title="Adorei">
                                 <span class="emoji-icon">❤️</span>
@@ -682,8 +882,15 @@ const App = {
                             </button>
                         </div>
                         
-                        <div class="card-footer" style="margin-top: 10px;">
-                            <span class="read-more">${cardFooterText}</span>
+                        <div class="card-actions-row">
+                            <button type="button" class="btn-card-read" onclick="App.reader.open('${article.id}')">
+                                📖 Ler Matéria Completa →
+                            </button>
+                            ${hasExternal ? `
+                                <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir matéria oficial externa">
+                                    Site Oficial ↗
+                                </a>
+                            ` : ''}
                         </div>
 
                         <!-- Barra de Ferramentas / Social / Voz -->
@@ -846,13 +1053,39 @@ const App = {
     filter: {
         init() {
             this.searchInput = document.getElementById('search-input');
+            this.clearBtn = document.getElementById('btn-clear-portal-search');
             if (!this.searchInput) return;
 
             this.searchInput.addEventListener('input', this.debounce((e) => {
-                App.news.searchTerm = e.target.value.trim();
+                const val = e.target.value.trim();
+                App.news.searchTerm = val;
                 App.news.currentPage = 1;
                 App.news.applyFiltersAndRender();
-            }, 250));
+                if (this.clearBtn) {
+                    this.clearBtn.classList.toggle('hidden', val.length === 0);
+                }
+            }, 200));
+
+            // Atalhos de teclado (Ctrl+K ou / para focar a barra de busca)
+            document.addEventListener('keydown', (e) => {
+                const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+                if ((e.key === '/' && !isInput) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+                    e.preventDefault();
+                    this.searchInput.focus();
+                    this.searchInput.select();
+                }
+            });
+        },
+
+        clearSearch() {
+            if (this.searchInput) {
+                this.searchInput.value = '';
+                this.searchInput.dispatchEvent(new Event('input'));
+                this.searchInput.focus();
+            }
+            if (this.clearBtn) {
+                this.clearBtn.classList.add('hidden');
+            }
         },
 
         debounce(func, delay) {
@@ -870,6 +1103,30 @@ const App = {
     ui: {
         init() {
             this.initBackToTop();
+            this.initGridColumns();
+        },
+
+        changeGridColumns(cols) {
+            const container = document.querySelector('.news-preview-container');
+            if (!container) return;
+            container.classList.remove('cols-2', 'cols-3', 'cols-4');
+            container.classList.add(`cols-${cols}`);
+            document.querySelectorAll('.btn-layout-toggle').forEach(btn => {
+                const btnCols = parseInt(btn.dataset.cols, 10);
+                btn.classList.toggle('active', btnCols === cols);
+            });
+            try {
+                localStorage.setItem('preferred_grid_cols', cols);
+            } catch (_) {}
+        },
+
+        initGridColumns() {
+            let savedCols = 3;
+            try {
+                const stored = localStorage.getItem('preferred_grid_cols');
+                if (stored) savedCols = parseInt(stored, 10) || 3;
+            } catch (_) {}
+            this.changeGridColumns(savedCols);
         },
 
         animateCardsOnLoad() {

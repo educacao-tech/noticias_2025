@@ -78,6 +78,16 @@ async function initNewsFile() {
     }
 }
 
+// Salva news.json e sincroniza news-data.js para suporte a visualização direta (file:///)
+async function saveNewsFile(news) {
+    const jsonStr = JSON.stringify(news, null, 4);
+    await fs.writeFile(NEWS_FILE, jsonStr, 'utf8');
+    try {
+        const jsContent = `var EMBEDDED_NEWS = ${jsonStr};\nif (typeof window !== 'undefined') window.EMBEDDED_NEWS = EMBEDDED_NEWS;\nif (typeof module !== 'undefined' && module.exports) module.exports = EMBEDDED_NEWS;\n`;
+        await fs.writeFile(path.join(__dirname, 'news-data.js'), jsContent, 'utf8');
+    } catch (_) {}
+}
+
 // Backup automático de segurança do banco news.json
 async function backupNewsDatabase() {
     try {
@@ -372,7 +382,7 @@ app.post('/api/news/view', async (req, res) => {
 
         if (index !== -1) {
             news[index].views = (news[index].views || 0) + 1;
-            await fs.writeFile(NEWS_FILE, JSON.stringify(news, null, 4), 'utf8');
+            await saveNewsFile(news);
             return res.json({ id, views: news[index].views });
         }
 
@@ -405,7 +415,7 @@ app.post('/api/news/react', async (req, res) => {
         }
         news[index].reactions[reaction] = (news[index].reactions[reaction] || 0) + 1;
 
-        await fs.writeFile(NEWS_FILE, JSON.stringify(news, null, 4), 'utf8');
+        await saveNewsFile(news);
         res.json({ id, reactions: news[index].reactions });
     } catch (err) {
         console.error('Erro ao registrar reação:', err);
@@ -469,7 +479,7 @@ app.post('/api/news', authenticateToken, async (req, res) => {
         // Adiciona no topo
         news.unshift(articleWithId);
 
-        await fs.writeFile(NEWS_FILE, JSON.stringify(news, null, 4), 'utf8');
+        await saveNewsFile(news);
         console.log(`✅ Notícia "${articleWithId.title}" criada por ${req.user.username}`);
         res.status(201).json({ message: 'Notícia criada com sucesso!', article: articleWithId });
     } catch (err) {
@@ -518,7 +528,7 @@ app.put('/api/news', authenticateToken, async (req, res) => {
             reactions: updatedArticle.reactions || news[index].reactions || { love: 0, clap: 0, idea: 0, party: 0 }
         };
 
-        await fs.writeFile(NEWS_FILE, JSON.stringify(news, null, 4), 'utf8');
+        await saveNewsFile(news);
         console.log(`🔄 Notícia "${updatedArticle.title}" atualizada por ${req.user.username}`);
         res.json({ message: 'Notícia atualizada com sucesso!', article: news[index] });
     } catch (err) {
@@ -545,7 +555,7 @@ app.delete('/api/news', authenticateToken, async (req, res) => {
             return res.status(404).json({ message: 'Notícia não encontrada para exclusão.' });
         }
 
-        await fs.writeFile(NEWS_FILE, JSON.stringify(news, null, 4), 'utf8');
+        await saveNewsFile(news);
         console.log(`🗑️ Notícia ID ${id} excluída por ${req.user.username}`);
         res.json({ message: 'Notícia excluída com sucesso!' });
     } catch (err) {
@@ -562,7 +572,7 @@ app.get('/admin', (req, res) => {
 // Servir arquivos estáticos da raiz
 app.use(express.static(path.join(__dirname, '.')));
 
-app.listen(PORT, async () => {
+const server = app.listen(PORT, async () => {
     await initNewsFile();
     console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
 
@@ -577,5 +587,14 @@ app.listen(PORT, async () => {
             exec(`${start} ${url}`);
             await fs.writeFile(lockPath, 'opened');
         }
+    }
+});
+
+server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+        console.error(`\n❌ A porta ${PORT} já está em uso por outro processo em execução.`);
+        console.error(`👉 Para liberar a porta no PowerShell, execute:\n   Stop-Process -Id (Get-NetTCPConnection -LocalPort ${PORT}).OwningProcess -Force\n`);
+    } else {
+        console.error('❌ Erro no servidor:', err);
     }
 });

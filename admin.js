@@ -1552,27 +1552,25 @@ const Admin = {
         ` : '';
 
         container.innerHTML = `
-            <div class="news-card visible" style="opacity: 1; transform: none; margin: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-                <div style="position: relative; overflow: hidden;">
+            <div class="news-card visible" style="opacity: 1; transform: none; margin: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-radius: 14px;">
+                <div class="card-img-container" style="position: relative; overflow: hidden; height: 200px;">
                     <img src="${imageUrl}" alt="Prévia" onerror="this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=500&q=80'" style="width: 100%; height: 200px; object-fit: cover; display: block;">
+                    <span class="badge-category-overlay">📂 ${category}</span>
                     ${galleryBadge}
                 </div>
                 ${galleryStrip}
                 <div class="news-content">
                     <div class="card-meta" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
-                        <span style="font-size: 0.75rem; background: rgba(52,152,219,0.15); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; font-weight: 600;">
-                            📂 ${category}
-                        </span>
+                        <span class="news-date">📅 ${displayDate}</span>
                         <div>
                             ${starBadge}
                             ${instaBadge}
                         </div>
                     </div>
-                    <time class="news-date" style="font-size: 0.8rem; font-weight: 600; color: var(--light-text-color); margin-bottom: 6px; display: block;">${displayDate}</time>
-                    <h3 style="font-size: 1.05rem; margin: 0 0 8px 0; line-height: 1.3;">${title}</h3>
-                    <p style="font-size: 0.85rem; color: var(--light-text-color); margin-bottom: 12px; line-height: 1.4;">${description}</p>
-                    <div class="card-footer">
-                        <span class="read-more" style="font-weight: 600; color: var(--primary-color); font-size: 0.85rem;">${readMoreText} →</span>
+                    <h3 class="news-title" style="font-size: 1.05rem; margin: 0 0 8px 0; line-height: 1.35;">${title}</h3>
+                    <p class="news-description" style="font-size: 0.86rem; color: var(--light-text-color); margin-bottom: 12px; line-height: 1.45;">${description}</p>
+                    <div class="card-actions-row" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                        <button type="button" class="btn-card-read" style="padding: 7px 12px; font-size: 0.82rem;">${readMoreText} →</button>
                     </div>
                 </div>
             </div>

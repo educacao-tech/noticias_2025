@@ -45,38 +45,70 @@
             
             <!-- Barra Superior com Controles de Tema e Acesso -->
             <div class="theme-switcher-container">
-                <button id="theme-toggle" class="theme-toggle-button" aria-label="Alternar tema" title="Alternar Modo Escuro/Claro">
-                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-                        <!-- Ícone inserido via JS -->
-                    </svg>
-                </button>
-                <button id="login-button" class="theme-toggle-button" aria-label="Acessar painel administrativo" title="Acessar Painel Administrativo">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                    </svg>
-                </button>
+                <div class="portal-brand-badge">
+                    <span class="brand-badge-icon">🏛️</span>
+                    <span class="brand-badge-text">Secretaria Municipal de Educação • Batatais</span>
+                </div>
+                <div class="top-nav-buttons">
+                    <button id="theme-toggle" class="theme-toggle-button" aria-label="Alternar tema" title="Alternar Modo Escuro/Claro">
+                        <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                            <!-- Ícone inserido via JS -->
+                        </svg>
+                    </button>
+                    <button id="login-button" class="theme-toggle-button" aria-label="Acessar painel administrativo" title="Acessar Painel Administrativo">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </button>
+                </div>
                 <span id="theme-status" class="visually-hidden" aria-live="polite"></span>
             </div>
 
-            <h1 id="latest-news-title">Últimas Notícias e Acontecimentos</h1>
+            <!-- Cabeçalho Principal do Portal -->
+            <header class="portal-header">
+                <h1 id="latest-news-title" class="portal-main-title">Portal de Notícias & Comunicação</h1>
+                <p class="portal-subtitle">Acompanhe projetos, eventos, conquistas e os comunicados oficiais da nossa rede municipal de ensino.</p>
+            </header>
 
-            <!-- Barra de Busca -->
+            <!-- Barra de Busca Avançada -->
             <div class="search-container">
                 <label for="search-input" class="visually-hidden">Filtrar notícias por título ou descrição</label>
-                <input type="search" id="search-input" placeholder="Buscar notícias por título, assunto ou palavra-chave..." autocomplete="off">
+                <div class="search-input-wrapper">
+                    <span class="search-icon-adornment">🔍</span>
+                    <input type="search" id="search-input" placeholder="Buscar notícias por título, assunto ou palavra-chave..." autocomplete="off">
+                    <button type="button" id="btn-clear-portal-search" class="btn-clear-search-portal hidden" onclick="App.filter.clearSearch()" title="Limpar busca">✕</button>
+                    <kbd class="search-kbd-hint" title="Pressione / ou Ctrl+K para buscar">/</kbd>
+                </div>
             </div>
 
-            <!-- Filtros de Categorias e Ano -->
+            <!-- Filtros de Categorias e Ano com Contador -->
             <div class="filter-pills-container">
                 <div class="category-pills" id="category-pills">
                     <!-- Gerado dinamicamente via JS (Todas, Mais Lidas, etc.) -->
                 </div>
-                <div class="year-selector-wrapper">
-                    <select id="year-filter-select" class="year-select" aria-label="Filtrar por ano">
-                        <option value="all">📅 Todos os Anos</option>
-                        <option value="2026" selected>Ano 2026</option>
-                        <option value="2025">Ano 2025</option>
-                    </select>
+                <div class="filter-controls-right">
+                    <span id="news-count-badge" class="news-count-badge">Carregando notícias...</span>
+                    
+                    <!-- Alternador de Colunas (Visualização das Imagens) -->
+                    <div class="layout-view-switcher" role="group" aria-label="Visualização em Colunas">
+                        <button type="button" class="btn-layout-toggle active" data-cols="3" onclick="App.ui.changeGridColumns(3)" title="3 Colunas - Imagens Grandes (Recomendado)">
+                            ☷ 3 Colunas
+                        </button>
+                        <button type="button" class="btn-layout-toggle" data-cols="2" onclick="App.ui.changeGridColumns(2)" title="2 Colunas - Imagens Extra Grandes (Modo Revista)">
+                            ◫ 2 Colunas
+                        </button>
+                        <button type="button" class="btn-layout-toggle" data-cols="4" onclick="App.ui.changeGridColumns(4)" title="4 Colunas - Modo Compacto">
+                            ▦ 4 Colunas
+                        </button>
+                    </div>
+
+                    <div class="year-selector-wrapper">
+                        <select id="year-filter-select" class="year-select" aria-label="Filtrar por ano">
+                            <option value="all">📅 Todos os Anos</option>
+                            <option value="2026" selected>Ano 2026</option>
+                            <option value="2025">Ano 2025</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -107,6 +139,62 @@
 
     <!-- Toast de Notificações (ex: Link copiado) -->
     <div id="toast-container" class="toast-container"></div>
+
+    <!-- ================= Modal Leitor de Notícia Completa ================= -->
+    <div id="reader-modal" class="reader-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+        <div class="reader-modal-card">
+            <button type="button" class="reader-close-btn" onclick="App.reader.close()" title="Fechar Leitura (ESC)">✕</button>
+            
+            <div class="reader-meta-bar">
+                <span id="reader-category" class="badge-category"></span>
+                <span id="reader-date" class="news-date"></span>
+                <span id="reader-reading-time" class="reading-time"></span>
+                <span id="reader-views" class="badge-views"></span>
+            </div>
+
+            <h1 id="reader-title" class="reader-title"></h1>
+
+            <!-- Mídia / Foto Principal + Miniaturas -->
+            <div class="reader-media-container">
+                <div class="reader-hero-img-box" onclick="App.reader.zoomMainImage()" title="Clique para ampliar esta foto em alta resolução">
+                    <img id="reader-main-img" src="" alt="Imagem da notícia">
+                    <span class="reader-zoom-badge">🔍 Clique para ampliar</span>
+                </div>
+                <div id="reader-gallery-strip" class="reader-gallery-strip"></div>
+            </div>
+
+            <!-- Barra de Ferramentas / Áudio / WhatsApp / Link Oficial -->
+            <div class="reader-actions-toolbar">
+                <button type="button" id="reader-speech-btn" class="reader-action-btn speech" onclick="App.reader.toggleSpeech()">
+                    <span class="btn-icon">🔊</span> <span id="reader-speech-text">Ouvir Notícia</span>
+                </button>
+                <a id="reader-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="reader-action-btn whatsapp">
+                    <span class="btn-icon">💬</span> WhatsApp
+                </a>
+                <button type="button" class="reader-action-btn copy" onclick="App.reader.copyCurrentLink()">
+                    <span class="btn-icon">📋</span> Copiar Link
+                </button>
+                <a id="reader-external-btn" href="#" target="_blank" rel="noopener noreferrer" class="reader-action-btn external hidden">
+                    <span class="btn-icon">🌐</span> Site Oficial da Prefeitura ↗
+                </a>
+            </div>
+
+            <!-- Corpo da Notícia Formatado -->
+            <div id="reader-body" class="reader-body"></div>
+
+            <!-- Seção de Reações à Notícia -->
+            <div class="reader-reactions-box">
+                <span class="reader-reactions-label">O que você achou desta notícia?</span>
+                <div id="reader-reactions-container" class="reaction-bar"></div>
+            </div>
+
+            <div class="reader-footer-nav">
+                <button type="button" class="btn-reader-back" onclick="App.reader.close()">
+                    ← Voltar às Notícias
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ================= Modal Lightbox de Imagens (Alta Resolução) ================= -->
     <div id="lightbox-modal" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Visualizador de imagem em alta resolução">
@@ -139,6 +227,9 @@
             </button>
         </div>
     </div>
+
+    <!-- Dados embutidos para suporte offline / file:/// sem servidor -->
+    <script src="news-data.js"></script>
 
     <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
     <script src="script.js"></script>
