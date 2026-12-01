@@ -4,8 +4,8 @@ var EMBEDDED_NEWS = [
         "title": "Prefeitura de Batatais vai reinaugurar escola ‘José Virgílio Braghetto’ após reforma e ampliação",
         "link": "https://www.batatais.sp.gov.br/noticias/prefeitura-de-batatais-vai-reinaugurar-escola-%E2%80%98jose-virgilio-braghetto%E2%80%99-apos-reforma-e-ampliacao",
         "imageUrl": "/uploads/news_1796153948738_25a5304a.jpg",
-        "date": "2026-12-11",
-        "displayDate": "11 de Dezembro de 2026",
+        "date": "2026-11-11",
+        "displayDate": "11 de Novembro de 2026",
         "description": "A unidade localizada no Jardim Elisa inicia uma nova etapa, com atendimento em período integral previsto para começar em 2027; cerimônia será realizada nesta sexta-feira, 13 de novembro, às 10h\n\n\nA Prefeitura de Batatais, por meio da Secretaria Municipal de Educação, realiza nesta sexta-feira, 13 de novembro, às 10h, a reinauguração da EMEB-CC José Virgílio Braghetto, localizada na rua Eduardo Furlani, no Jardim Elisa, após a conclusão das obras de reforma e ampliação da unidade. A escola também se prepara para uma nova etapa de funcionamento, com a implantação do atendimento em período integral a partir do ano letivo de 2027.",
         "readMoreText": "Leia Mais",
         "instagramLink": "https://www.instagram.com/p/DfnED_kAkxk/",
@@ -21,7 +21,8 @@ var EMBEDDED_NEWS = [
             "clap": 0,
             "idea": 0,
             "party": 0
-        }
+        },
+        "inCarousel": true
     },
     {
         "id": "99df6923-2036-4302-9b0b-7c0e62ccf699",
