@@ -1480,6 +1480,200 @@ html[data-theme="dark"] #login-section {
     }
 }
 
+/* ========================================================
+   Carrossel Automático de Notícias em Destaque (Hero Carousel)
+   ======================================================== */
+.hero-carousel {
+    position: relative;
+    border-radius: calc(var(--border-radius) * 1.5);
+    overflow: hidden;
+    background: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.hero-carousel .hero-card {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.hero-carousel .hero-card:hover {
+    box-shadow: none;
+}
+
+.hero-carousel-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(var(--text-color-rgb), 0.08);
+    z-index: 15;
+    overflow: hidden;
+}
+
+.hero-carousel-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary-color), #3498db, #2ecc71);
+    border-radius: 0 2px 2px 0;
+}
+
+.hero-carousel-viewport {
+    position: relative;
+}
+
+.hero-carousel-track {
+    position: relative;
+}
+
+.hero-carousel-slide {
+    display: none;
+    animation: carouselFadeIn 0.45s ease;
+}
+
+.hero-carousel-slide.active {
+    display: block;
+}
+
+@keyframes carouselFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.badge-hero.badge-carousel-auto {
+    background: linear-gradient(135deg, var(--primary-color), #2980b9);
+    color: #ffffff;
+}
+
+.hero-carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.58);
+    color: #ffffff;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    transition: all 0.22s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.hero-carousel-nav:hover {
+    background: var(--primary-color);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.hero-carousel-nav.prev {
+    left: 14px;
+}
+
+.hero-carousel-nav.next {
+    right: 14px;
+}
+
+.hero-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: rgba(var(--text-color-rgb), 0.03);
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.hero-carousel-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-carousel-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--text-color-rgb), 0.22);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.25s ease;
+}
+
+.hero-carousel-dot:hover {
+    background: rgba(var(--primary-color-rgb), 0.65);
+    transform: scale(1.15);
+}
+
+.hero-carousel-dot.active {
+    width: 28px;
+    background: var(--primary-color);
+    box-shadow: 0 2px 6px rgba(var(--primary-color-rgb), 0.35);
+}
+
+.hero-carousel-meta-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hero-carousel-counter {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--light-text-color);
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: rgba(var(--text-color-rgb), 0.06);
+}
+
+.hero-carousel-pause-btn {
+    background: var(--card-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hero-carousel-pause-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+@media (max-width: 900px) {
+    .hero-carousel-nav {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+        top: 120px;
+        transform: none;
+    }
+    .hero-carousel-nav:hover {
+        transform: scale(1.06);
+    }
+    .hero-carousel-controls {
+        padding: 10px 14px;
+    }
+}
+
 /* Card Social Actions & Audio */
 .card-tools-bar {
     display: flex;

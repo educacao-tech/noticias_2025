@@ -211,6 +211,7 @@
                         <option value="published">🟢 Publicadas</option>
                         <option value="draft">🟡 Rascunhos</option>
                         <option value="featured">⭐ Destaques</option>
+                        <option value="carousel">🎠 No Carrossel</option>
                         <option value="scheduled">⏰ Agendadas Futuras</option>
                     </select>
 
@@ -281,10 +282,14 @@
                             </select>
                         </div>
                         <div class="form-group" style="display: flex; flex-direction: column; justify-content: flex-end;">
-                            <div style="display: flex; gap: 20px; padding: 10px 0; align-items: center;">
-                                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; font-weight: 600;">
+                            <div style="display: flex; gap: 16px; padding: 10px 0; align-items: center; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; font-weight: 600;" title="Envia automaticamente esta notícia para o carrossel de destaques no topo do portal">
+                                    <input type="checkbox" id="inCarousel" checked style="width: auto;">
+                                    <span>🎠 Carrossel Automático</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; font-weight: 600;" title="Fixa esta notícia como primeiro slide do carrossel">
                                     <input type="checkbox" id="featured" style="width: auto;">
-                                    <span>⭐ Destaque no Topo</span>
+                                    <span>⭐ Fixar em 1º</span>
                                 </label>
                                 <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; font-weight: 600;">
                                     <input type="checkbox" id="published" checked style="width: auto;">

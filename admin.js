@@ -422,6 +422,8 @@ const Admin = {
                 matchesStatus = item.published === false;
             } else if (this.currentStatus === 'featured') {
                 matchesStatus = Boolean(item.featured);
+            } else if (this.currentStatus === 'carousel') {
+                matchesStatus = item.inCarousel !== false && item.published !== false;
             } else if (this.currentStatus === 'scheduled') {
                 matchesStatus = Boolean(item.publishAt && new Date(item.publishAt) > new Date());
             }
@@ -528,9 +530,22 @@ const Admin = {
 
             const featuredBadge = item.featured ? `
                 <span style="font-size: 0.75rem; background: #f1c40f; color: #000; padding: 2px 8px; border-radius: 12px; font-weight: 700;">
-                    ⭐ Destaque
+                    ⭐ Destaque 1º
                 </span>
             ` : '';
+
+            const isInCarousel = item.inCarousel !== false;
+            const carouselBadge = isInCarousel ? `
+                <span style="font-size: 0.75rem; background: rgba(155, 89, 182, 0.15); color: #8e44ad; padding: 2px 8px; border-radius: 12px; font-weight: 600; cursor: pointer;"
+                      onclick="Admin.toggleCarousel('${item.id}', false)" title="No Carrossel automático. Clique para remover do carrossel.">
+                    🎠 No Carrossel
+                </span>
+            ` : `
+                <span style="font-size: 0.75rem; background: rgba(127, 140, 141, 0.15); color: #7f8c8d; padding: 2px 8px; border-radius: 12px; font-weight: 600; cursor: pointer;"
+                      onclick="Admin.toggleCarousel('${item.id}', true)" title="Fora do Carrossel. Clique para enviar ao carrossel.">
+                    🚫 Fora do Carrossel
+                </span>
+            `;
 
             const isScheduled = item.publishAt && new Date(item.publishAt) > new Date();
             const scheduledBadge = isScheduled ? `
@@ -576,6 +591,7 @@ const Admin = {
                         <span class="badge-meta-date">📅 ${item.displayDate || item.date || 'Sem data'}</span>
                         ${categoryBadge}
                         ${statusBadge}
+                        ${carouselBadge}
                         ${featuredBadge}
                         ${viewsBadge}
                             ${reactionBadge}
@@ -679,6 +695,38 @@ const Admin = {
         }
     },
 
+    async toggleCarousel(id, willShowInCarousel) {
+        const article = this.allNews.find(n => n.id === id);
+        if (!article) return;
+
+        const token = localStorage.getItem('auth_token');
+        const updated = { ...article, inCarousel: willShowInCarousel };
+
+        try {
+            const res = await fetch(this.API_URL, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(updated)
+            });
+
+            if (res.ok) {
+                this.showToast(
+                    willShowInCarousel ? 'Notícia enviada para o Carrossel!' : 'Notícia removida do Carrossel!',
+                    'success',
+                    2200
+                );
+                await this.loadNews();
+            } else {
+                this.showToast('Erro ao atualizar exibição no carrossel.', 'error');
+            }
+        } catch (_) {
+            this.showToast('Erro de conexão ao alterar carrossel.', 'error');
+        }
+    },
+
     duplicateNews(id) {
         const article = this.allNews.find(n => n.id === id);
         if (!article) return;
@@ -690,6 +738,7 @@ const Admin = {
         document.getElementById('imageUrl').value = article.imageUrl || '';
         document.getElementById('category').value = article.category || 'Educação Básica';
         document.getElementById('featured').checked = false;
+        const dupCarousel = document.getElementById('inCarousel'); if (dupCarousel) dupCarousel.checked = true;
         const dupPublish = document.getElementById('publishAt'); if (dupPublish) dupPublish.value = ''; // cópia não nasce destacada
         document.getElementById('published').checked = false; // cópia nasce como rascunho por segurança
         document.getElementById('description').value = article.description || '';
@@ -724,6 +773,7 @@ const Admin = {
         document.getElementById('imageUrl').value = article.imageUrl || '';
         document.getElementById('category').value = article.category || 'Educação Básica';
         document.getElementById('featured').checked = Boolean(article.featured);
+        const editCarousel = document.getElementById('inCarousel'); if (editCarousel) editCarousel.checked = article.inCarousel !== false;
         document.getElementById('published').checked = article.published !== false;
         document.getElementById('date').value = article.date || '';
         const publishAtInput = document.getElementById('publishAt');
@@ -812,6 +862,9 @@ const Admin = {
         const publishedCheck = document.getElementById('published');
         if (publishedCheck) publishedCheck.checked = true;
 
+        const carouselCheck = document.getElementById('inCarousel');
+        if (carouselCheck) carouselCheck.checked = true;
+
         this.currentGallery = [];
         this.renderGalleryPreviews();
         this.updateLivePreview();
@@ -848,6 +901,7 @@ const Admin = {
             imageUrl: coverVal,
             category: document.getElementById('category').value,
             featured: document.getElementById('featured').checked,
+            inCarousel: document.getElementById('inCarousel') ? document.getElementById('inCarousel').checked : true,
             published: document.getElementById('published').checked,
             date: document.getElementById('date').value,
             displayDate: document.getElementById('displayDate').value.trim(),

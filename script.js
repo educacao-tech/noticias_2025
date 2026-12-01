@@ -490,6 +490,237 @@ const App = {
     },
 
     /**
+     * Módulo do Carrossel Automático de Notícias em Destaque.
+     * Seleciona automaticamente as notícias mais recentes (priorizando destaques)
+     * e alterna os slides automaticamente com controles manuais e pausa inteligente.
+     */
+    carousel: {
+        MAX_SLIDES: 5,
+        INTERVAL_MS: 6000,
+        items: [],
+        currentIndex: 0,
+        timerId: null,
+        isPaused: false,
+        isHovered: false,
+        container: null,
+        touchStartX: 0,
+
+        selectItems(newsList) {
+            if (!Array.isArray(newsList) || newsList.length === 0) return [];
+            // Elegíveis: todas as notícias publicadas que não foram excluídas explicitamente do carrossel
+            const eligible = newsList.filter(item => item.inCarousel !== false);
+            if (eligible.length === 0) return [];
+
+            // Prioridade 1: notícias fixadas como destaque (featured)
+            const featured = eligible.filter(item => Boolean(item.featured));
+            // Prioridade 2: últimas notícias recentes para preenchimento automático
+            const recent = eligible.filter(item => !item.featured);
+
+            return [...featured, ...recent].slice(0, this.MAX_SLIDES);
+        },
+
+        render(container, items) {
+            this.stop();
+            this.container = container;
+            this.items = items || [];
+            this.currentIndex = 0;
+
+            if (!this.container || this.items.length === 0) {
+                if (this.container) this.container.classList.add('hidden');
+                return;
+            }
+
+            const hasMultiple = this.items.length > 1;
+            const slidesHtml = this.items
+                .map((article, idx) => App.news.buildHeroSlideHtml(article, idx, idx === 0))
+                .join('');
+
+            const dotsHtml = hasMultiple ? this.items.map((article, idx) => {
+                const safeTitle = (article.title || `Slide ${idx + 1}`).replace(/"/g, '&quot;');
+                return `
+                    <button type="button"
+                            class="hero-carousel-dot ${idx === 0 ? 'active' : ''}"
+                            onclick="App.carousel.goTo(${idx})"
+                            aria-label="Ir para notícia ${idx + 1}: ${safeTitle}"
+                            title="${safeTitle}">
+                    </button>
+                `;
+            }).join('') : '';
+
+            this.container.innerHTML = `
+                <div class="hero-carousel" role="region" aria-roledescription="carrossel" aria-label="Carrossel automático de notícias em destaque">
+                    ${hasMultiple ? `
+                        <div class="hero-carousel-progress-bar" aria-hidden="true">
+                            <div class="hero-carousel-progress-fill" id="hero-carousel-progress"></div>
+                        </div>
+                    ` : ''}
+
+                    <div class="hero-carousel-viewport">
+                        <div class="hero-carousel-track">
+                            ${slidesHtml}
+                        </div>
+
+                        ${hasMultiple ? `
+                            <button type="button" class="hero-carousel-nav prev" onclick="App.carousel.prev()" aria-label="Notícia anterior" title="Notícia anterior">
+                                &#10094;
+                            </button>
+                            <button type="button" class="hero-carousel-nav next" onclick="App.carousel.next()" aria-label="Próxima notícia" title="Próxima notícia">
+                                &#10095;
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${hasMultiple ? `
+                        <div class="hero-carousel-controls">
+                            <div class="hero-carousel-dots" role="tablist" aria-label="Selecionar notícia do carrossel">
+                                ${dotsHtml}
+                            </div>
+                            <div class="hero-carousel-meta-controls">
+                                <span id="hero-carousel-counter" class="hero-carousel-counter">1 / ${this.items.length}</span>
+                                <button type="button" id="hero-carousel-pause-btn" class="hero-carousel-pause-btn" onclick="App.carousel.togglePause()" title="Pausar ou retomar rotação automática">
+                                    ${this.isPaused ? '▶ Retomar' : '⏸ Pausar'}
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            this.container.classList.remove('hidden');
+
+            if (hasMultiple) {
+                const carouselEl = this.container.querySelector('.hero-carousel');
+                if (carouselEl) {
+                    carouselEl.addEventListener('mouseenter', () => {
+                        this.isHovered = true;
+                        this.pauseProgressVisual();
+                    });
+                    carouselEl.addEventListener('mouseleave', () => {
+                        this.isHovered = false;
+                        if (!this.isPaused) this.restartProgressVisual();
+                    });
+                    carouselEl.addEventListener('touchstart', (e) => {
+                        this.touchStartX = e.changedTouches[0].screenX;
+                    }, { passive: true });
+                    carouselEl.addEventListener('touchend', (e) => {
+                        const diff = e.changedTouches[0].screenX - this.touchStartX;
+                        if (Math.abs(diff) > 50) {
+                            if (diff < 0) this.next();
+                            else this.prev();
+                        }
+                    }, { passive: true });
+                }
+                this.start();
+            }
+        },
+
+        updateSlides() {
+            if (!this.container) return;
+            const slides = this.container.querySelectorAll('.hero-carousel-slide');
+            slides.forEach((slide, idx) => {
+                const isActive = idx === this.currentIndex;
+                slide.classList.toggle('active', isActive);
+                slide.setAttribute('aria-hidden', String(!isActive));
+            });
+
+            const dots = this.container.querySelectorAll('.hero-carousel-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === this.currentIndex);
+            });
+
+            const counter = document.getElementById('hero-carousel-counter');
+            if (counter) {
+                counter.textContent = `${this.currentIndex + 1} / ${this.items.length}`;
+            }
+
+            this.restartProgressVisual();
+        },
+
+        goTo(index) {
+            if (this.items.length <= 1) return;
+            this.currentIndex = (index + this.items.length) % this.items.length;
+            this.updateSlides();
+            if (!this.isPaused) {
+                this.resetTimer();
+            }
+        },
+
+        next() {
+            this.goTo(this.currentIndex + 1);
+        },
+
+        prev() {
+            this.goTo(this.currentIndex - 1);
+        },
+
+        togglePause() {
+            this.isPaused = !this.isPaused;
+            const btn = document.getElementById('hero-carousel-pause-btn');
+            if (btn) {
+                btn.textContent = this.isPaused ? '▶ Retomar' : '⏸ Pausar';
+            }
+            if (this.isPaused) {
+                this.stop();
+                this.pauseProgressVisual();
+            } else {
+                this.start();
+            }
+        },
+
+        start() {
+            this.stop();
+            if (this.items.length <= 1 || this.isPaused) return;
+            this.restartProgressVisual();
+            this.timerId = setInterval(() => {
+                const readerOpen = document.getElementById('reader-modal')?.classList.contains('active');
+                const lightboxOpen = document.getElementById('lightbox-modal')?.classList.contains('active');
+                if (!this.isHovered && !this.isPaused && !readerOpen && !lightboxOpen && !document.hidden) {
+                    this.currentIndex = (this.currentIndex + 1) % this.items.length;
+                    this.updateSlides();
+                }
+            }, this.INTERVAL_MS);
+        },
+
+        resetTimer() {
+            if (this.timerId) {
+                clearInterval(this.timerId);
+                this.timerId = null;
+            }
+            if (!this.isPaused && this.items.length > 1) {
+                this.start();
+            }
+        },
+
+        stop() {
+            if (this.timerId) {
+                clearInterval(this.timerId);
+                this.timerId = null;
+            }
+        },
+
+        restartProgressVisual() {
+            const bar = document.getElementById('hero-carousel-progress');
+            if (!bar) return;
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            // Força reflow para reiniciar a animação
+            void bar.offsetWidth;
+            if (!this.isPaused && !this.isHovered) {
+                bar.style.transition = `width ${this.INTERVAL_MS}ms linear`;
+                bar.style.width = '100%';
+            }
+        },
+
+        pauseProgressVisual() {
+            const bar = document.getElementById('hero-carousel-progress');
+            if (!bar) return;
+            const computedWidth = window.getComputedStyle(bar).width;
+            bar.style.transition = 'none';
+            bar.style.width = computedWidth;
+        }
+    },
+
+    /**
      * Módulo de Carregamento, Filtragem e Paginação.
      */
     news: {
@@ -666,12 +897,17 @@ const App = {
 
             let gridItems = [...this.filteredNews];
 
-            // Renderizar Notícia em Destaque (Hero Banner) apenas na página 1 e sem busca específica
+            // Renderizar Carrossel Automático de Destaques na página 1 e sem busca específica
             if (this.currentPage === 1 && !this.searchTerm && this.currentCategory === 'all') {
-                const featuredIndex = gridItems.findIndex(n => n.featured);
-                const heroNews = featuredIndex !== -1 ? gridItems.splice(featuredIndex, 1)[0] : gridItems.shift();
-                this.renderHero(heroNews);
+                const carouselItems = App.carousel.selectItems(gridItems);
+                if (carouselItems.length > 0) {
+                    App.carousel.render(this.heroContainer, carouselItems);
+                } else {
+                    App.carousel.stop();
+                    if (this.heroContainer) this.heroContainer.classList.add('hidden');
+                }
             } else {
+                App.carousel.stop();
                 if (this.heroContainer) this.heroContainer.classList.add('hidden');
             }
 
@@ -708,9 +944,7 @@ const App = {
             this.renderPagination(totalPages);
         },
 
-        renderHero(article) {
-            if (!this.heroContainer || !article) return;
-
+        buildHeroSlideHtml(article, index, isActive) {
             const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&q=80';
             const readingTime = this.calcReadingTime(article.description);
             const allImages = [article.imageUrl, ...(article.gallery || [])].filter(Boolean);
@@ -734,78 +968,80 @@ const App = {
 
             const hasExternal = Boolean(article.link && article.link !== '#' && article.link.trim() !== '');
             const heroReadAction = `onclick="App.reader.open('${article.id}')"`;
-            const heroBtnText = (article.readMoreText && article.readMoreText !== 'Leia Mais') 
-                ? `${article.readMoreText} →` 
+            const heroBtnText = (article.readMoreText && article.readMoreText !== 'Leia Mais')
+                ? `${article.readMoreText} →`
                 : '📖 Ler Matéria Completa →';
+            const badgeLabel = article.featured ? '⭐ Destaque Especial' : '🎠 Últimas Notícias';
 
-            this.heroContainer.innerHTML = `
-                <div class="hero-card">
-                    <div class="hero-media-wrapper">
-                        <div class="hero-img-wrapper card-img-container" 
-                             onclick="App.reader.open('${article.id}')"
-                             title="Clique para ler a matéria completa e ver as fotos">
-                            <img src="${article.imageUrl || fallbackImg}" alt="${article.altText || article.title}" onerror="this.src='${fallbackImg}'">
-                            <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
-                            ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
-                        </div>
-                        ${galleryStripHtml}
-                    </div>
-                    <div class="hero-content">
-                        <div class="hero-badge-row">
-                            <span class="badge-hero">⭐ Destaque Especial</span>
-                            <span class="reading-time">⏱️ ${readingTime}</span>
-                            <span class="badge-views">👁️ ${article.views || 0} acessos</span>
-                        </div>
-                        <h2 class="hero-title">
-                            <a href="javascript:void(0)" ${heroReadAction}>${article.title}</a>
-                        </h2>
-                        <time class="news-date" style="margin-bottom: 12px; font-weight: 600;">📅 ${article.displayDate || article.date}</time>
-                        <div class="hero-desc news-description" ${heroReadAction} style="cursor: pointer;">${this.formatDescription(article.description)}</div>
-                        <div class="reaction-bar" aria-label="Reações à matéria" style="margin-bottom: 14px;">
-                            <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'love', this)" title="Adorei">
-                                <span class="emoji-icon">❤️</span>
-                                <span class="reaction-count">${(article.reactions && article.reactions.love) || 0}</span>
-                            </button>
-                            <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'clap', this)" title="Parabéns">
-                                <span class="emoji-icon">👏</span>
-                                <span class="reaction-count">${(article.reactions && article.reactions.clap) || 0}</span>
-                            </button>
-                            <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'idea', this)" title="Inspirador">
-                                <span class="emoji-icon">💡</span>
-                                <span class="reaction-count">${(article.reactions && article.reactions.idea) || 0}</span>
-                            </button>
-                            <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'party', this)" title="Comemorar">
-                                <span class="emoji-icon">🎉</span>
-                                <span class="reaction-count">${(article.reactions && article.reactions.party) || 0}</span>
-                            </button>
-                        </div>
-                        <div class="hero-footer">
-                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                                <button type="button" class="btn-card-read" ${heroReadAction} style="padding: 10px 18px; font-size: 0.95rem;">
-                                    ${heroBtnText}
-                                </button>
-                                ${hasExternal ? `
-                                    <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir página no portal da Prefeitura" style="padding: 10px 14px; font-size: 0.88rem;">
-                                        🌐 Site Oficial ↗
-                                    </a>
-                                ` : ''}
+            return `
+                <div class="hero-carousel-slide ${isActive ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${!isActive}">
+                    <div class="hero-card">
+                        <div class="hero-media-wrapper">
+                            <div class="hero-img-wrapper card-img-container"
+                                 onclick="App.reader.open('${article.id}')"
+                                 title="Clique para ler a matéria completa e ver as fotos">
+                                <img src="${article.imageUrl || fallbackImg}" alt="${article.altText || article.title}" onerror="this.src='${fallbackImg}'">
+                                <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
+                                ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                             </div>
-                            <div style="display: flex; gap: 8px;">
-                                <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')" title="Ouvir em voz alta">
-                                    🔊 Ouvir
+                            ${galleryStripHtml}
+                        </div>
+                        <div class="hero-content">
+                            <div class="hero-badge-row">
+                                <span class="badge-hero ${article.featured ? '' : 'badge-carousel-auto'}">${badgeLabel}</span>
+                                <span class="reading-time">⏱️ ${readingTime}</span>
+                                <span class="badge-views">👁️ ${article.views || 0} acessos</span>
+                            </div>
+                            <h2 class="hero-title">
+                                <a href="javascript:void(0)" ${heroReadAction}>${article.title}</a>
+                            </h2>
+                            <time class="news-date" style="margin-bottom: 12px; font-weight: 600;">📅 ${article.displayDate || article.date}</time>
+                            <div class="hero-desc news-description" ${heroReadAction} style="cursor: pointer;">${this.formatDescription(article.description)}</div>
+                            <div class="reaction-bar" aria-label="Reações à matéria" style="margin-bottom: 14px;">
+                                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'love', this)" title="Adorei">
+                                    <span class="emoji-icon">❤️</span>
+                                    <span class="reaction-count">${(article.reactions && article.reactions.love) || 0}</span>
                                 </button>
-                                <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + article.link)}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')" title="Compartilhar">
-                                    💬 WhatsApp
-                                </a>
-                                <button class="card-tool-btn" onclick="App.share.copy('${article.link}')" title="Copiar link">
-                                    📋 Copiar
+                                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'clap', this)" title="Parabéns">
+                                    <span class="emoji-icon">👏</span>
+                                    <span class="reaction-count">${(article.reactions && article.reactions.clap) || 0}</span>
                                 </button>
+                                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'idea', this)" title="Inspirador">
+                                    <span class="emoji-icon">💡</span>
+                                    <span class="reaction-count">${(article.reactions && article.reactions.idea) || 0}</span>
+                                </button>
+                                <button type="button" class="reaction-btn" onclick="App.reactions.react('${article.id}', 'party', this)" title="Comemorar">
+                                    <span class="emoji-icon">🎉</span>
+                                    <span class="reaction-count">${(article.reactions && article.reactions.party) || 0}</span>
+                                </button>
+                            </div>
+                            <div class="hero-footer">
+                                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                    <button type="button" class="btn-card-read" ${heroReadAction} style="padding: 10px 18px; font-size: 0.95rem;">
+                                        ${heroBtnText}
+                                    </button>
+                                    ${hasExternal ? `
+                                        <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir página no portal da Prefeitura" style="padding: 10px 14px; font-size: 0.88rem;">
+                                            🌐 Site Oficial ↗
+                                        </a>
+                                    ` : ''}
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')" title="Ouvir em voz alta">
+                                        🔊 Ouvir
+                                    </button>
+                                    <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + article.link)}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')" title="Compartilhar">
+                                        💬 WhatsApp
+                                    </a>
+                                    <button class="card-tool-btn" onclick="App.share.copy('${article.link}')" title="Copiar link">
+                                        📋 Copiar
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             `;
-            this.heroContainer.classList.remove('hidden');
         },
 
         createArticleHtml(article) {

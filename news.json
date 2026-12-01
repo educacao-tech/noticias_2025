@@ -21,7 +21,8 @@
             "clap": 0,
             "idea": 0,
             "party": 0
-        }
+        },
+        "inCarousel": true
     },
     {
         "id": "76b665da-d58f-482c-b858-a7d1c08f7618",
@@ -45,7 +46,8 @@
             "clap": 0,
             "idea": 0,
             "party": 0
-        }
+        },
+        "inCarousel": true
     },
     {
         "id": "c680eed3-a6e9-4a62-98c8-b0efe2ce6bff",
