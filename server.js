@@ -16,10 +16,11 @@ const USERS_FILE = path.join(__dirname, 'users.json');
 const NEWS_FILE = path.join(__dirname, 'news.json');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const BACKUPS_DIR = path.join(__dirname, 'backups');
-const PUBLIC_UPLOADS_BASE = process.env.PUBLIC_UPLOADS_BASE || 'https://raw.githubusercontent.com/educacao-tech/noticias_2025/main/uploads';
+const PUBLIC_UPLOADS_BASE = process.env.PUBLIC_UPLOADS_BASE || 'https://educacao-tech.github.io/noticias_2025/uploads';
+const LEGACY_RAW_UPLOADS_BASE = 'https://raw.githubusercontent.com/educacao-tech/noticias_2025/main/uploads';
 
-// Converte caminhos locais (/uploads/...) em URLs públicas absolutas do GitHub
-// para que portais externos (ex: carrossel no site principal) carreguem as imagens sem erro 404.
+// Converte caminhos locais (/uploads/...) ou raw.githubusercontent.com em URLs do GitHub Pages
+// (mesmo domínio educacao-tech.github.io, evitando bloqueios de firewall/rede em raw.githubusercontent.com).
 function toPublicUploadUrl(url) {
     if (!url || typeof url !== 'string') return url;
     const trimmed = url.trim();
@@ -28,6 +29,9 @@ function toPublicUploadUrl(url) {
     }
     if (trimmed.startsWith('uploads/')) {
         return `${PUBLIC_UPLOADS_BASE}/${trimmed.slice('uploads/'.length)}`;
+    }
+    if (trimmed.startsWith(`${LEGACY_RAW_UPLOADS_BASE}/`)) {
+        return `${PUBLIC_UPLOADS_BASE}/${trimmed.slice(LEGACY_RAW_UPLOADS_BASE.length + 1)}`;
     }
     return trimmed;
 }
