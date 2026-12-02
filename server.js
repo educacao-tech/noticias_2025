@@ -81,12 +81,24 @@ async function initNewsFile() {
                 item.publishAt = null;
                 changed = true;
             }
+            const publicImg = toPublicUploadUrl(item.imageUrl);
+            if (publicImg !== item.imageUrl) {
+                item.imageUrl = publicImg;
+                changed = true;
+            }
+            if (Array.isArray(item.gallery)) {
+                const publicGallery = item.gallery.map(toPublicUploadUrl);
+                if (publicGallery.some((u, idx) => u !== item.gallery[idx])) {
+                    item.gallery = publicGallery;
+                    changed = true;
+                }
+            }
             return item;
         });
 
         if (changed) {
-            await fs.writeFile(NEWS_FILE, JSON.stringify(migratedJson, null, 4), 'utf8');
-            console.log('📦 Banco de notícias atualizado com IDs, categorias e status de publicação.');
+            await saveNewsFile(migratedJson);
+            console.log('📦 Banco de notícias atualizado com IDs, categorias, status e URLs públicas de imagens.');
         }
     } catch (err) {
         if (err.code !== 'ENOENT') console.error('Erro ao inicializar notícias:', err);
