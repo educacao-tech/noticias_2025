@@ -1098,19 +1098,28 @@ const App = {
             ` : '';
 
             const hasExternal = article.link && article.link !== '#' && article.link.trim() !== '';
+            const catName = article.category || 'Educação Básica';
+            const catClass = this.getCategoryClass(catName);
+            const shortDate = this.formatShortDate(article.date, article.displayDate);
 
             return `
                 <article class="news-card">
-                    <div class="card-img-container" onclick="App.reader.open('${article.id}')" title="Clique para ler a notícia completa">
-                        <img src="${mainImage}"
-                             alt="${article.altText || article.title}"
-                             loading="lazy"
-                             onerror="this.onerror=null; this.src='${fallbackImg}'">
-                        <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
-                        ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
+                    <div class="news-card-media-col">
+                        <div class="card-img-container" onclick="App.reader.open('${article.id}')" title="Clique para ler a notícia completa">
+                            <img src="${mainImage}"
+                                 alt="${article.altText || article.title}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='${fallbackImg}'">
+                            <span class="badge-category-overlay">📂 ${catName}</span>
+                            ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
+                        </div>
+                        ${galleryStripHtml}
                     </div>
-                    ${galleryStripHtml}
                     <div class="news-content">
+                        <div class="official-card-header">
+                            <span class="card-category-pill ${catClass}">${catName}</span>
+                            <span class="official-card-date">${shortDate}</span>
+                        </div>
                         <div class="card-meta">
                             <span class="news-date">📅 ${article.displayDate || article.date}</span>
                             <span class="reading-time">⏱️ ${readingTime}</span>
@@ -1139,6 +1148,9 @@ const App = {
                         </div>
                         
                         <div class="card-actions-row">
+                            <button type="button" class="btn-official-readmore" onclick="App.reader.open('${article.id}')">
+                                Leia Mais...
+                            </button>
                             <button type="button" class="btn-card-read" onclick="App.reader.open('${article.id}')">
                                 📖 Ler Matéria Completa →
                             </button>
@@ -1164,6 +1176,24 @@ const App = {
                     </div>
                 </article>
             `;
+        },
+
+        getCategoryClass(category) {
+            const c = (category || '').toLowerCase();
+            if (c.includes('educa')) return 'cat-educacao';
+            if (c.includes('projet') || c.includes('inova')) return 'cat-projetos';
+            if (c.includes('premi') || c.includes('destaq')) return 'cat-premiacoes';
+            if (c.includes('aliment') || c.includes('merend')) return 'cat-alimentacao';
+            if (c.includes('event')) return 'cat-eventos';
+            return 'cat-geral';
+        },
+
+        formatShortDate(dateStr, displayDate) {
+            if (dateStr && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+                const [y, m, d] = dateStr.slice(0, 10).split('-');
+                return `${d}/${m}/${y}`;
+            }
+            return displayDate || dateStr || '';
         },
 
         openGallery(encodedImages, title, startIndex = 0) {
@@ -1362,27 +1392,31 @@ const App = {
             this.initGridColumns();
         },
 
-        changeGridColumns(cols) {
+        changeGridColumns(mode) {
             const container = document.querySelector('.news-preview-container');
             if (!container) return;
-            container.classList.remove('cols-2', 'cols-3', 'cols-4');
-            container.classList.add(`cols-${cols}`);
+            const normalized = String(mode || 'official');
+            container.classList.remove('view-official', 'cols-2', 'cols-3', 'cols-4');
+            if (normalized === 'official') {
+                container.classList.add('view-official');
+            } else {
+                container.classList.add(`cols-${normalized}`);
+            }
             document.querySelectorAll('.btn-layout-toggle').forEach(btn => {
-                const btnCols = parseInt(btn.dataset.cols, 10);
-                btn.classList.toggle('active', btnCols === cols);
+                btn.classList.toggle('active', String(btn.dataset.cols) === normalized);
             });
             try {
-                localStorage.setItem('preferred_grid_cols', cols);
+                localStorage.setItem('preferred_portal_view_v2', normalized);
             } catch (_) {}
         },
 
         initGridColumns() {
-            let savedCols = 3;
+            let savedMode = 'official';
             try {
-                const stored = localStorage.getItem('preferred_grid_cols');
-                if (stored) savedCols = parseInt(stored, 10) || 3;
+                const stored = localStorage.getItem('preferred_portal_view_v2');
+                if (stored) savedMode = stored;
             } catch (_) {}
-            this.changeGridColumns(savedCols);
+            this.changeGridColumns(savedMode);
         },
 
         animateCardsOnLoad() {

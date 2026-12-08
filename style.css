@@ -1,16 +1,17 @@
 :root {
-    --primary-color: #3498db;
-    --secondary-color: #2980b9;
-    --primary-color-rgb: 52, 152, 219; /* RGB para #3498db */
-    /* Um tom de azul mais escuro para contraste */
-    --text-color: #333;
-    --text-color-rgb: 51, 51, 51;
-    /* RGB de #333 para uso em rgba() */
-    --light-text-color: #666;
-    --background-color: #ecf0f1;
-    --card-bg-color: #fff;
-    --border-color: #ccc;
-    --border-radius: 8px;
+    --primary-color: #383d7f;          /* Azul Institucional Prefeitura de Batatais */
+    --secondary-color: #012c3d;        /* Azul Petróleo oficial dos títulos */
+    --accent-red: #913032;             /* Bordô oficial da barra de título */
+    --link-blue: #007fe2;              /* Azul oficial do "LEIA MAIS..." */
+    --primary-color-rgb: 56, 61, 127;  /* RGB para #383d7f */
+    --text-color: #012c3d;
+    --text-color-rgb: 1, 44, 61;
+    --light-text-color: #4d4d4d;
+    --muted-date-color: #969696;
+    --background-color: #ffffff;
+    --card-bg-color: #ffffff;
+    --border-color: #e4e7ee;
+    --border-radius: 6px;
     --spacing-large: 30px;
     --spacing-medium: 20px;
     --spacing-small: 15px;
@@ -18,19 +19,18 @@
 }
 
 html[data-theme="dark"] {
-    --primary-color: #85c1e9;
-    /* Azul mais claro para o modo escuro */
-    --primary-color-rgb: 133, 193, 233; /* RGB para #85c1e9 */
-    --secondary-color: #3498db;
-    /* O primary-color do light mode como secondary no dark */
-    --text-color: #e0e0e0;
-    --text-color-rgb: 224, 224, 224;
-    /* RGB de #e0e0e0 para uso em rgba() */
-    --light-text-color: #a0a0a0;
-    --background-color: #121212;
-    --card-bg-color: rgba(30, 30, 30, 0.7);
-    /* Ligeiramente mais transparente para glassmorphism */
-    --border-color: #444;
+    --primary-color: #8fa4ff;
+    --primary-color-rgb: 143, 164, 255;
+    --secondary-color: #5c73d6;
+    --accent-red: #d95356;
+    --link-blue: #5cb3ff;
+    --text-color: #e6e9f2;
+    --text-color-rgb: 230, 233, 242;
+    --light-text-color: #b4bccd;
+    --muted-date-color: #8f98ab;
+    --background-color: #111420;
+    --card-bg-color: #1a1f30;
+    --border-color: #2c334a;
 }
 
 /* Reset simples e box-sizing para um layout mais previsível */
@@ -2583,4 +2583,504 @@ body.high-contrast .card-gallery-strip {
     .portal-brand-badge {
         font-size: 0.75rem;
     }
+}
+
+/* ==========================================================================
+   PADRÃO VISUAL INSTITUCIONAL — PREFEITURA DE BATATAIS (batatais.sp.gov.br/noticias)
+   Paleta oficial: #383d7f (Primária), #913032 (Bordô), #012c3d (Títulos), #007fe2 (Links)
+   ========================================================================== */
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--background-color);
+}
+
+/* Faixa superior institucional #383d7f */
+.accessibility-bar-container {
+    background: #383d7f !important;
+    color: #ffffff !important;
+    border-bottom: 3px solid #913032 !important;
+    padding: 8px 0;
+}
+
+.accessibility-bar {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-medium);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.accessibility-bar .access-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.accessibility-bar .access-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+}
+
+/* Cabeçalho institucional branco com logo/marca e botões de ação */
+.theme-switcher-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px var(--spacing-medium) 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.portal-brand-badge {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: var(--primary-color);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* Breadcrumb oficial: Página Inicial > Notícias */
+.portal-breadcrumb-nav {
+    max-width: 1320px;
+    margin: 14px auto 12px;
+    padding: 0 var(--spacing-medium);
+}
+
+.portal-breadcrumb {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #727272;
+    font-weight: 500;
+}
+
+.portal-breadcrumb a {
+    color: #727272;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.portal-breadcrumb a:hover {
+    color: var(--text-color);
+    text-decoration: underline;
+}
+
+.portal-breadcrumb .breadcrumb-sep {
+    color: #a0a0a0;
+    user-select: none;
+}
+
+.portal-breadcrumb .breadcrumb-current {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* Título da Seção — estilo oficial Prefeitura de Batatais (.section-title) */
+.portal-header.batatais-section-header {
+    max-width: 1320px;
+    margin: 12px auto 26px;
+    padding: 0 var(--spacing-medium);
+    text-align: left;
+}
+
+.batatais-section-title {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-transform: uppercase;
+    padding-left: 16px;
+    margin: 0 0 8px 0;
+    line-height: 1.1;
+}
+
+.batatais-section-title::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: 5px;
+    background: var(--accent-red);
+    border-radius: 2px;
+}
+
+.batatais-section-title small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+}
+
+.batatais-section-title span {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    position: relative;
+    display: block;
+    overflow: hidden;
+}
+
+.batatais-section-title span::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 100%;
+    border-bottom: 16px solid #f2f2f2;
+    margin-left: 1.25rem;
+}
+
+html[data-theme="dark"] .batatais-section-title span::after {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.portal-header.batatais-section-header .portal-subtitle {
+    margin: 6px 0 0 16px;
+    font-size: 0.9rem;
+    color: var(--light-text-color);
+    max-width: 780px;
+}
+
+/* Barra de Busca — estilo oficial .form-search-news (botão #747474) */
+.search-container {
+    max-width: 1320px;
+    margin: 0 auto 18px;
+    padding: 0 var(--spacing-medium);
+}
+
+.search-input-wrapper {
+    border-radius: 5px !important;
+    border: 1px solid #ced4da !important;
+    background: var(--card-bg-color) !important;
+    padding: 0 0 0 14px !important;
+    min-height: 48px;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+
+.search-input-wrapper:focus-within {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.16) !important;
+}
+
+.btn-batatais-search {
+    background-color: #747474;
+    border: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0 24px;
+    height: 48px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.btn-batatais-search:hover,
+.btn-batatais-search:focus {
+    background-color: #515151;
+}
+
+/* Filtros e Pílulas alinhados ao container 1320px */
+.filter-pills-container,
+.hero-container,
+.news-preview-container,
+.pagination-container {
+    max-width: 1320px;
+}
+
+.category-pill.active {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+/* Badges coloridos de categoria — cores oficiais do site Prefeitura de Batatais */
+.card-category-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    min-height: 25px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-radius: 2px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.cat-educacao { background-color: #7d52f1; color: #ffffff; }
+.cat-projetos { background-color: #383d7f; color: #ffffff; }
+.cat-premiacoes { background-color: #efb550; color: #353535; }
+.cat-alimentacao { background-color: #26e07d; color: #203028; }
+.cat-eventos { background-color: #f7f5b0; color: #353535; }
+.cat-geral { background-color: #cccccc; color: #353535; }
+
+/* ==========================================================================
+   MODO PADRÃO PREFEITURA DE BATATAIS — Cards Horizontais (.view-official)
+   Foto à esquerda + categoria/data, título #012c3d, resumo #4d4d4d, "LEIA MAIS..." #007fe2
+   ========================================================================== */
+.news-preview-container.view-official {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 34px;
+}
+
+.news-preview-container.view-official.has-1-card {
+    grid-template-columns: minmax(320px, 760px);
+    justify-content: flex-start;
+}
+
+.news-preview-container.view-official .news-card {
+    flex-direction: row;
+    align-items: stretch;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: 22px;
+    background: transparent;
+    overflow: visible;
+}
+
+.news-preview-container.view-official .news-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-color);
+}
+
+.news-preview-container.view-official .news-card-media-col {
+    flex: 0 0 225px;
+    width: 225px;
+    display: flex;
+    flex-direction: column;
+}
+
+.news-preview-container.view-official .card-img-container {
+    width: 100%;
+    height: 175px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #f2f3f7;
+}
+
+.news-preview-container.view-official .card-img-container img,
+.news-preview-container.view-official .news-card img {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.news-preview-container.view-official .news-card:hover .card-img-container img {
+    opacity: 0.82;
+    transform: scale(1.03);
+}
+
+.news-preview-container.view-official .badge-category-overlay {
+    display: none; /* No modo oficial a categoria fica no topo do corpo, igual ao site parceiro */
+}
+
+.news-preview-container.view-official .card-gallery-strip {
+    padding: 6px 0 0;
+    background: transparent;
+    border: none;
+}
+
+.news-preview-container.view-official .card-gallery-thumb-btn {
+    width: 44px;
+    height: 32px;
+    border-radius: 3px;
+}
+
+.news-preview-container.view-official .news-content {
+    flex: 1;
+    padding: 0 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+}
+
+.news-preview-container.view-official .official-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.news-preview-container.view-official .official-card-date {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted-date-color);
+    white-space: nowrap;
+}
+
+.news-preview-container.view-official .news-content h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-color);
+    margin: 0 0 8px 0;
+    text-align: left;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-preview-container.view-official .news-content h3 a:hover {
+    color: var(--primary-color);
+}
+
+.news-preview-container.view-official .news-description {
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--light-text-color);
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-preview-container.view-official .card-meta {
+    display: none; /* Substituído pelo official-card-header */
+}
+
+.news-preview-container.view-official .card-footer-actions {
+    margin-top: auto;
+    padding-top: 4px;
+    border-top: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-official-readmore {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--link-blue);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.btn-official-readmore:hover {
+    color: var(--text-color);
+    text-decoration: underline;
+}
+
+.news-preview-container.view-official .card-tools-bar {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
+}
+
+.news-preview-container.view-official .reaction-bar {
+    display: none; /* Mantém o visual editorial limpo; reações disponíveis ao abrir a matéria */
+}
+
+/* Nos modos de grade (cols-2, cols-3, cols-4), esconde o cabeçalho duplicado */
+.news-preview-container:not(.view-official) .official-card-header {
+    display: none;
+}
+
+.news-preview-container:not(.view-official) .btn-official-readmore {
+    display: none;
+}
+
+.news-preview-container.view-official .btn-card-read {
+    display: none;
+}
+
+/* Responsividade do modo oficial horizontal */
+@media (max-width: 1080px) {
+    .news-preview-container.view-official {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .news-preview-container.view-official .news-card-media-col {
+        flex: 0 0 135px;
+        width: 135px;
+    }
+    .news-preview-container.view-official .card-img-container,
+    .news-preview-container.view-official .card-img-container img,
+    .news-preview-container.view-official .news-card img {
+        height: 125px;
+    }
+    .news-preview-container.view-official .news-content {
+        padding-left: 12px;
+    }
+    .news-preview-container.view-official .news-content h3 {
+        font-size: 0.92rem;
+    }
+    .btn-batatais-search {
+        padding: 0 14px;
+    }
+}
+
+/* Carrossel em harmonia com a identidade oficial #383d7f / #913032 */
+.hero-carousel {
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 20px rgba(56, 61, 127, 0.08);
+}
+
+.hero-carousel-progress-fill {
+    background: linear-gradient(90deg, #383d7f, #913032, #007fe2);
+}
+
+.badge-hero {
+    background: #913032;
+    color: #ffffff;
+    border-radius: 3px;
+}
+
+.badge-hero.badge-carousel-auto {
+    background: #383d7f;
+    color: #ffffff;
+}
+
+.btn-card-read {
+    background: #383d7f;
+    border-radius: 4px;
+}
+
+.btn-card-read:hover {
+    background: #272b5e;
+}
+
+.pagination-btn.active {
+    background: #383d7f !important;
+    border-color: #383d7f !important;
+    color: #ffffff !important;
 }
