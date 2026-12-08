@@ -382,6 +382,197 @@ const Admin = {
 
         const count2026 = this.allNews.filter(n => (n.date || '').startsWith('2026')).length;
         if (yearEl) yearEl.textContent = count2026;
+
+        this.renderMetricsPanel();
+    },
+
+    renderMetricsPanel() {
+        // 1. Top 5 Mais Lidas
+        const topContainer = document.getElementById('admin-top-news-list');
+        if (topContainer) {
+            if (!this.allNews.length) {
+                topContainer.innerHTML = '<p style="font-size:0.84rem;color:var(--light-text-color);">Nenhuma notícia cadastrada ainda.</p>';
+            } else {
+                const top5 = [...this.allNews]
+                    .sort((a, b) => (b.views || 0) - (a.views || 0))
+                    .slice(0, 5);
+                const maxViews = Math.max(top5[0]?.views || 1, 1);
+
+                topContainer.innerHTML = top5.map((item, idx) => {
+                    const views = item.views || 0;
+                    const pct = Math.max(8, Math.round((views / maxViews) * 100));
+                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`;
+                    return `
+                        <div class="metric-rank-item" onclick="Admin.editById('${item.id}')" title="Clique para editar: ${(item.title || '').replace(/"/g, '&quot;')}">
+                            <div class="metric-rank-row">
+                                <span class="metric-rank-title">${medal} ${item.title}</span>
+                                <span class="metric-rank-badge">👁️ ${views.toLocaleString('pt-BR')}</span>
+                            </div>
+                            <div class="metric-bar-track">
+                                <div class="metric-bar-fill" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 2. Distribuição por Categoria
+        const catContainer = document.getElementById('admin-category-stats');
+        if (catContainer) {
+            const counts = {};
+            this.allNews.forEach(item => {
+                const cat = item.category || 'Educação Básica';
+                counts[cat] = (counts[cat] || 0) + 1;
+            });
+            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            const maxCat = Math.max(entries[0]?.[1] || 1, 1);
+
+            const catColors = {
+                'Educação Básica': '#7d52f1',
+                'Projetos & Inovação': '#383d7f',
+                'Premiações': '#efb550',
+                'Alimentação Escolar': '#26e07d',
+                'Eventos': '#e67e22',
+                'Geral': '#7f8c8d'
+            };
+
+            catContainer.innerHTML = entries.map(([cat, count]) => {
+                const pct = Math.max(10, Math.round((count / maxCat) * 100));
+                const color = catColors[cat] || '#383d7f';
+                const safeCat = cat.replace(/'/g, "\\'");
+                return `
+                    <div class="metric-cat-row" onclick="Admin.filterByCategoryFromMetric('${safeCat}')" title="Clique para filtrar por ${cat}">
+                        <div class="metric-rank-row">
+                            <span class="metric-rank-title">📂 ${cat}</span>
+                            <span class="metric-rank-badge">${count} ${count === 1 ? 'notícia' : 'notícias'}</span>
+                        </div>
+                        <div class="metric-bar-track">
+                            <div class="metric-bar-fill" style="width: ${pct}%; background: ${color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    },
+
+    filterByCategoryFromMetric(category) {
+        const select = document.getElementById('admin-category-filter');
+        if (select) {
+            select.value = category;
+            this.handleCategoryFilterChange();
+            const toolbar = document.querySelector('.admin-toolbar-card');
+            if (toolbar) toolbar.scrollIntoView({ behavior: 'smooth' });
+        }
+    },
+
+    /* ================= #1 Publicação com 1 Clique no GitHub ================= */
+    async publishToGitHub() {
+        const btn = document.getElementById('btn-publish-github');
+        const label = document.getElementById('publish-github-label');
+        const token = localStorage.getItem('auth_token');
+        if (!token) {
+            this.showToast('Faça login novamente para publicar.', 'error');
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+        if (label) label.textContent = 'Publicando...';
+
+        try {
+            const res = await fetch(`${API_BASE}/api/publish-github`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const data = await res.json();
+            if (res.ok) {
+                this.showToast(`🚀 ${data.message}`, 'success', 5500);
+            } else {
+                this.showToast(data.message || 'Falha ao publicar no GitHub.', 'error', 6000);
+            }
+        } catch (err) {
+            console.error('Erro ao publicar no GitHub:', err);
+            this.showToast('Erro de conexão com o servidor local ao publicar.', 'error', 5000);
+        } finally {
+            if (btn) btn.disabled = false;
+            if (label) label.textContent = 'Publicar no Site';
+        }
+    },
+
+    /* ================= #6 Importador Automático por Link ================= */
+    async importFromLink() {
+        const linkInput = document.getElementById('link');
+        const btn = document.getElementById('btn-import-url');
+        const url = (linkInput?.value || '').trim();
+
+        if (!url || !this.isValidURL(url)) {
+            this.showToast('Cole um link válido (ex: https://www.batatais.sp.gov.br/noticias/...) antes de puxar os dados.', 'error', 4000);
+            if (linkInput) linkInput.focus();
+            return;
+        }
+
+        const token = localStorage.getItem('auth_token');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Buscando...';
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/api/import-url`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ url })
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                this.showToast(data.message || 'Não foi possível importar os dados deste link.', 'error', 4500);
+                return;
+            }
+
+            if (data.title) document.getElementById('title').value = data.title;
+            if (data.description) document.getElementById('description').value = data.description;
+            if (data.category) {
+                const catSelect = document.getElementById('category');
+                if (catSelect) catSelect.value = data.category;
+            }
+            if (data.date) {
+                document.getElementById('date').value = data.date;
+                this.handleDateChange(data.date);
+            }
+            if (data.imageUrl) {
+                document.getElementById('imageUrl').value = data.imageUrl;
+                const imgPreview = document.getElementById('image-preview');
+                if (imgPreview) {
+                    imgPreview.src = data.imageUrl;
+                    imgPreview.classList.add('visible');
+                }
+            }
+            if (data.title && !document.getElementById('altText').value) {
+                document.getElementById('altText').value = data.title;
+            }
+            if (Array.isArray(data.gallery) && data.gallery.length > 0) {
+                this.currentGallery = [...data.gallery];
+            }
+
+            this.renderGalleryPreviews();
+            this.updateLivePreview();
+            this.showToast('✅ Dados importados com sucesso! Revise e clique em Salvar Notícia.', 'success', 4000);
+        } catch (err) {
+            console.error('Erro ao importar link:', err);
+            this.showToast('Erro ao conectar com o servidor para importar a matéria.', 'error', 4000);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '📥 Puxar Dados';
+            }
+        }
     },
 
     
@@ -1067,7 +1258,16 @@ const Admin = {
     },
 
     async uploadSingleImage(file) {
-        const compressedBase64 = await this.compressImage(file);
+        const originalKB = Math.max(1, Math.round((file.size || 0) / 1024));
+        const compressedBase64 = await this.compressImage(file, 1200, 900, 0.82);
+        const compressedKB = Math.max(1, Math.round((compressedBase64.length * 0.75) / 1024));
+        const savedPct = originalKB > compressedKB ? Math.round((1 - compressedKB / originalKB) * 100) : 0;
+
+        if (savedPct >= 15) {
+            const origLabel = originalKB >= 1024 ? `${(originalKB / 1024).toFixed(1)} MB` : `${originalKB} KB`;
+            this.showToast(`📸 Foto otimizada: ${origLabel} → ${compressedKB} KB (-${savedPct}%)`, 'info', 2600);
+        }
+
         const token = localStorage.getItem('auth_token');
         try {
             const uploadRes = await fetch(this.UPLOAD_URL, {
@@ -1133,7 +1333,7 @@ const Admin = {
         }
     },
 
-    compressImage(file, maxWidth = 800, maxHeight = 600, quality = 0.8) {
+    compressImage(file, maxWidth = 1200, maxHeight = 900, quality = 0.82) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -1155,6 +1355,8 @@ const Admin = {
                     canvas.width = width;
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
                     ctx.drawImage(img, 0, 0, width, height);
 
                     const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);

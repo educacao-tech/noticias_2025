@@ -3084,3 +3084,104 @@ html[data-theme="dark"] .batatais-section-title span::after {
     border-color: #383d7f !important;
     color: #ffffff !important;
 }
+
+/* ==========================================================================
+   #4 RODAPÉ INSTITUCIONAL (Padrão Prefeitura de Batatais #383d7f / #913032)
+   ========================================================================== */
+.portal-footer {
+    background: #383d7f;
+    color: #ffffff;
+    border-top: 4px solid #913032;
+    margin-top: 50px;
+}
+
+.portal-footer-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px var(--spacing-medium) 32px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 32px;
+}
+
+.footer-brand-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.footer-brand-city {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 14px;
+}
+
+.footer-info-list,
+.footer-links-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.footer-info-list li {
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+}
+
+.footer-col-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    margin: 0 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.footer-links-list a {
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+    transition: color 0.2s ease, padding-left 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.footer-links-list a:hover {
+    color: #ffffff;
+    padding-left: 4px;
+    text-decoration: underline;
+}
+
+.portal-footer-bottom {
+    background: #272b5e;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.portal-footer-bottom-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px var(--spacing-medium);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 900px) {
+    .portal-footer-inner {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}

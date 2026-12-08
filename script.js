@@ -411,12 +411,22 @@ const App = {
                 }
             }
 
-            // WhatsApp Share
+            // WhatsApp Share (usa link direto ?noticia=ID para cair direto na matéria)
+            const directUrl = this.getDirectLink(article.id);
             const waBtn = document.getElementById('reader-whatsapp-btn');
             if (waBtn) {
-                const shareText = encodeURIComponent(`${article.title} - ${article.link && article.link !== '#' ? article.link : window.location.href}`);
+                const shareText = encodeURIComponent(`${article.title} - ${directUrl}`);
                 waBtn.href = `https://api.whatsapp.com/send?text=${shareText}`;
             }
+
+            // Atualiza a URL do navegador com ?noticia=ID sem recarregar
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('noticia', article.id);
+                    window.history.replaceState(null, '', url.toString());
+                }
+            } catch (_) {}
 
             // Corpo da notícia formatado
             const bodyEl = document.getElementById('reader-body');
@@ -429,6 +439,14 @@ const App = {
 
             if (this.modal) this.modal.classList.add('active');
             document.body.style.overflow = 'hidden';
+        },
+
+        getDirectLink(articleId) {
+            if (window.location.protocol.startsWith('http')) {
+                const base = `${window.location.origin}${window.location.pathname}`;
+                return `${base}?noticia=${encodeURIComponent(articleId)}`;
+            }
+            return window.location.href;
         },
 
         switchImage(url, btnEl, index) {
@@ -476,9 +494,7 @@ const App = {
 
         copyCurrentLink() {
             if (!this.currentArticle) return;
-            const url = this.currentArticle.link && this.currentArticle.link !== '#' 
-                ? this.currentArticle.link 
-                : window.location.href;
+            const url = this.getDirectLink(this.currentArticle.id);
             App.share.copy(url);
         },
 
@@ -489,6 +505,16 @@ const App = {
             if (window.speechSynthesis && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
             }
+            // Remove ?noticia=ID da URL ao fechar o leitor
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const url = new URL(window.location.href);
+                    if (url.searchParams.has('noticia')) {
+                        url.searchParams.delete('noticia');
+                        window.history.replaceState(null, '', url.toString());
+                    }
+                }
+            } catch (_) {}
         }
     },
 
@@ -782,6 +808,15 @@ const App = {
                 this.setupCategoryPills();
                 this.setupYearFilter();
                 this.applyFiltersAndRender();
+
+                // #3 Link Direto: abre automaticamente a notícia se ?noticia=ID estiver na URL
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const targetId = params.get('noticia');
+                    if (targetId && this.allNews.some(n => n.id === targetId)) {
+                        setTimeout(() => App.reader.open(targetId), 150);
+                    }
+                } catch (_) {}
             } catch (error) {
                 console.error('Falha ao carregar notícias:', error);
                 if (this.noResultsEl) {
@@ -1047,10 +1082,10 @@ const App = {
                                     <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')" title="Ouvir em voz alta">
                                         🔊 Ouvir
                                     </button>
-                                    <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + article.link)}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')" title="Compartilhar">
+                                    <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(article.title + ' - ' + App.reader.getDirectLink(article.id))}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="App.views.record('${article.id}')" title="Compartilhar no WhatsApp">
                                         💬 WhatsApp
                                     </a>
-                                    <button class="card-tool-btn" onclick="App.share.copy('${article.link}')" title="Copiar link">
+                                    <button class="card-tool-btn" onclick="App.share.copy(App.reader.getDirectLink('${article.id}'))" title="Copiar link direto desta notícia">
                                         📋 Copiar
                                     </button>
                                 </div>
@@ -1074,7 +1109,7 @@ const App = {
             const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=500&q=80';
             const readingTime = this.calcReadingTime(article.description);
             const encodedText = encodeURIComponent(`${article.title}. ${article.description}`);
-            const encodedShare = encodeURIComponent(`${article.title} - ${article.link}`);
+            const encodedShare = encodeURIComponent(`${article.title} - ${App.reader.getDirectLink(article.id)}`);
             const allImages = [article.imageUrl, ...(article.gallery || [])]
                 .filter(Boolean)
                 .map(url => this.resolveImageUrl(url));
@@ -1169,7 +1204,7 @@ const App = {
                             <a href="https://api.whatsapp.com/send?text=${encodedShare}" target="_blank" rel="noopener noreferrer" class="card-tool-btn btn-whatsapp" onclick="event.stopPropagation(); App.views.record('${article.id}')" title="Compartilhar no WhatsApp">
                                 💬 WhatsApp
                             </a>
-                            <button class="card-tool-btn" onclick="event.preventDefault(); event.stopPropagation(); App.share.copy('${article.link}')" title="Copiar link da notícia">
+                            <button class="card-tool-btn" onclick="event.preventDefault(); event.stopPropagation(); App.share.copy(App.reader.getDirectLink('${article.id}'))" title="Copiar link direto da notícia">
                                 📋 Copiar
                             </button>
                         </div>

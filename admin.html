@@ -70,6 +70,10 @@
                         <span id="theme-text-slot">Tema</span>
                     </button>
 
+                    <button id="btn-publish-github" class="btn-admin-nav btn-publish-github" onclick="Admin.publishToGitHub()" title="Enviar notícias e imagens atualizadas diretamente para o GitHub (Site + Carrossel)">
+                        <span>🚀</span> <span id="publish-github-label">Publicar no Site</span>
+                    </button>
+
                     <a href="/" target="_blank" class="btn-admin-nav" title="Abrir portal de notícias público">
                         <span>🌐</span> Ver Site
                     </a>
@@ -162,6 +166,29 @@
                     <div class="stat-content">
                         <div class="stat-value" id="stat-year-news">--</div>
                         <div class="stat-label">Notícias em 2026</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Painel de Métricas: Ranking Mais Lidas & Distribuição por Categoria -->
+            <section class="admin-metrics-grid" aria-label="Métricas de engajamento">
+                <div class="admin-metric-card">
+                    <div class="admin-metric-header">
+                        <h3>🔥 Top 5 Notícias Mais Lidas</h3>
+                        <span class="metric-subtitle">Ranking por visualizações</span>
+                    </div>
+                    <div id="admin-top-news-list" class="admin-top-news-list">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+                <div class="admin-metric-card">
+                    <div class="admin-metric-header">
+                        <h3>📂 Notícias por Categoria</h3>
+                        <span class="metric-subtitle">Clique para filtrar</span>
+                    </div>
+                    <div id="admin-category-stats" class="admin-category-stats">
+                        <!-- Renderizado via JS -->
                     </div>
                 </div>
             </section>
@@ -263,9 +290,14 @@
 
                     <div class="form-group">
                         <label for="link">Link da Matéria Completa (Opcional)</label>
-                        <input type="text" id="link" placeholder="https://... (Opcional: deixe vazio se for galeria de fotos)">
+                        <div style="display: flex; gap: 8px; align-items: stretch;">
+                            <input type="text" id="link" placeholder="https://www.batatais.sp.gov.br/noticias/... (Opcional)" style="flex: 1;">
+                            <button type="button" id="btn-import-url" class="btn-import-url" onclick="Admin.importFromLink()" title="Preencher título, data, resumo, categoria e foto automaticamente a partir do link">
+                                📥 Puxar Dados
+                            </button>
+                        </div>
                         <small style="color: var(--light-text-color); font-size: 0.78rem;">
-                            Se deixar em branco, ao clicar na notícia os visitantes abrirão diretamente as fotos em tela cheia.
+                            Cole um link da Prefeitura de Batatais e clique em <strong>Puxar Dados</strong> para preencher tudo automaticamente, ou deixe em branco para galeria de fotos.
                         </small>
                     </div>
 

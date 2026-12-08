@@ -7,7 +7,9 @@ const fs = require('fs').promises;
 const path = require('path');
 const { constants } = require('fs');
 const crypto = require('crypto');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
+const { promisify } = require('util');
+const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -600,6 +602,222 @@ app.delete('/api/news', authenticateToken, async (req, res) => {
     } catch (err) {
         console.error('Erro ao excluir notícia:', err);
         res.status(500).json({ message: 'Erro interno ao excluir a notícia' });
+    }
+});
+
+/* ========================================================
+   #1 Publicação com 1 Clique no GitHub (Protegida)
+   ======================================================== */
+app.post('/api/publish-github', authenticateToken, async (req, res) => {
+    try {
+        const gitOpts = { cwd: __dirname, timeout: 30000 };
+
+        // Garante que news.json e news-data.js estão sincronizados e com URLs públicas
+        try {
+            const raw = await fs.readFile(NEWS_FILE, 'utf8');
+            if (raw && raw.trim()) {
+                await saveNewsFile(JSON.parse(raw));
+            }
+        } catch (_) {}
+
+        await execFileAsync('git', ['add', 'news.json', 'news-data.js', 'uploads'], gitOpts);
+
+        const { stdout: statusOut } = await execFileAsync('git', ['status', '--porcelain', 'news.json', 'news-data.js', 'uploads'], gitOpts);
+        let committed = false;
+
+        if (statusOut && statusOut.trim().length > 0) {
+            const now = new Date();
+            const stamp = now.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+            const msg = `Publicacao via Painel Admin (${stamp})`;
+            await execFileAsync('git', ['commit', '-m', msg], gitOpts);
+            committed = true;
+        }
+
+        const { stdout: pushOut, stderr: pushErr } = await execFileAsync('git', ['push', 'origin', 'main'], gitOpts);
+        const combined = `${pushOut || ''}\n${pushErr || ''}`.trim();
+
+        if (!committed && /Everything up-to-date/i.test(combined)) {
+            return res.json({
+                published: false,
+                message: 'Tudo já está atualizado no GitHub! Nenhuma alteração pendente.'
+            });
+        }
+
+        console.log(`🚀 Publicação no GitHub concluída por ${req.user.username}`);
+        res.json({
+            published: true,
+            message: 'Publicado com sucesso no GitHub! O portal e o carrossel atualizarão em cerca de 1 minuto.'
+        });
+    } catch (err) {
+        console.error('❌ Erro ao publicar no GitHub:', err);
+        const detail = (err.stderr || err.message || 'Falha ao executar git push.').trim();
+        res.status(500).json({
+            message: `Não foi possível publicar no GitHub: ${detail.split('\n')[0]}`
+        });
+    }
+});
+
+/* ========================================================
+   #6 Importador Automático por Link (Prefeitura de Batatais & Open Graph)
+   ======================================================== */
+function decodeHtmlEntities(str) {
+    if (!str) return '';
+    return str
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&aacute;/g, 'á').replace(/&Aacute;/g, 'Á')
+        .replace(/&agrave;/g, 'à').replace(/&Agrave;/g, 'À')
+        .replace(/&acirc;/g, 'â').replace(/&Acirc;/g, 'Â')
+        .replace(/&atilde;/g, 'ã').replace(/&Atilde;/g, 'Ã')
+        .replace(/&eacute;/g, 'é').replace(/&Eacute;/g, 'É')
+        .replace(/&ecirc;/g, 'ê').replace(/&Ecirc;/g, 'Ê')
+        .replace(/&iacute;/g, 'í').replace(/&Iacute;/g, 'Í')
+        .replace(/&oacute;/g, 'ó').replace(/&Oacute;/g, 'Ó')
+        .replace(/&ocirc;/g, 'ô').replace(/&Ocirc;/g, 'Ô')
+        .replace(/&otilde;/g, 'õ').replace(/&Otilde;/g, 'Õ')
+        .replace(/&uacute;/g, 'ú').replace(/&Uacute;/g, 'Ú')
+        .replace(/&ccedil;/g, 'ç').replace(/&Ccedil;/g, 'Ç')
+        .replace(/&ndash;/g, '–').replace(/&mdash;/g, '—')
+        .replace(/&ldquo;|&rdquo;/g, '"').replace(/&lsquo;|&rsquo;/g, "'")
+        .replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num)))
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function inferPortalCategory(text) {
+    const t = (text || '').toLowerCase();
+    if (t.includes('alimentação') || t.includes('merenda') || t.includes('cardápio') || t.includes('agricultura familiar')) return 'Alimentação Escolar';
+    if (t.includes('prêmio') || t.includes('premiação') || t.includes('reconhecimento') || t.includes('medalha') || t.includes('ouro') || t.includes('destaque')) return 'Premiações';
+    if (t.includes('tecnologia') || t.includes('inovação') || t.includes('robótica') || t.includes('projeto') || t.includes('oficina')) return 'Projetos & Inovação';
+    if (t.includes('festival') || t.includes('fórum') || t.includes('evento') || t.includes('cerimônia') || t.includes('feira') || t.includes('semana')) return 'Eventos';
+    if (t.includes('educação') || t.includes('escola') || t.includes('aluno') || t.includes('professor') || t.includes('matrícula') || t.includes('alfabetização') || t.includes('creche') || t.includes('emeb')) return 'Educação Básica';
+    return 'Geral';
+}
+
+app.post('/api/import-url', authenticateToken, async (req, res) => {
+    try {
+        const { url } = req.body || {};
+        if (!url || typeof url !== 'string') {
+            return res.status(400).json({ message: 'Informe a URL da notícia para importar.' });
+        }
+
+        let parsed;
+        try {
+            parsed = new URL(url.trim());
+        } catch (_) {
+            return res.status(400).json({ message: 'URL inválida. Cole um endereço completo (https://...).' });
+        }
+
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+            return res.status(400).json({ message: 'Protocolo não permitido.' });
+        }
+
+        const host = parsed.hostname.toLowerCase();
+        if (host === 'localhost' || host.startsWith('127.') || host.startsWith('10.') || host.startsWith('192.168.') || host.startsWith('169.254.')) {
+            return res.status(400).json({ message: 'Endereços locais não são permitidos.' });
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        const response = await fetch(parsed.href, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PortalEducacaoBatatais/1.0)' }
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) {
+            return res.status(502).json({ message: `O site retornou erro HTTP ${response.status}.` });
+        }
+
+        const html = await response.text();
+
+        const getMeta = (prop) => {
+            const re1 = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i');
+            const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i');
+            const m = html.match(re1) || html.match(re2);
+            return m ? decodeHtmlEntities(m[1]) : '';
+        };
+
+        // 1. Título
+        let title = getMeta('og:title') || getMeta('twitter:title');
+        if (!title) {
+            const h1 = html.match(/<h1[^>]*class=["'][^"']*title[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i)
+                || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)
+                || html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+            if (h1) title = decodeHtmlEntities(h1[1].replace(/<[^>]+>/g, ' '));
+        }
+        title = title.replace(/\s*[-|–]\s*Prefeitura.*$/i, '').trim();
+
+        // 2. Imagem de capa
+        let imageUrl = getMeta('og:image') || getMeta('twitter:image');
+        if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+            try { imageUrl = new URL(imageUrl, parsed.origin).href; } catch (_) {}
+        }
+
+        // 3. Data (DD/MM/AAAA -> YYYY-MM-DD)
+        let date = '';
+        const dateMatch = html.match(/class=["'][^"']*date[^"']*["'][^>]*>[\s\S]*?(\d{2})\/(\d{2})\/(\d{4})/i)
+            || html.match(/(\d{2})\/(\d{2})\/(20\d{2})/);
+        if (dateMatch) {
+            date = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+        } else {
+            const isoMeta = getMeta('article:published_time');
+            if (isoMeta && /^\d{4}-\d{2}-\d{2}/.test(isoMeta)) {
+                date = isoMeta.slice(0, 10);
+            } else {
+                date = new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        // 4. Descrição / Texto da matéria (tenta extrair parágrafos de .internal-news .content)
+        let description = '';
+        const contentMatch = html.match(/<div[^>]+class=["'][^"']*\bcontent\b[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*(?:<div[^>]+class=["'][^"']*(?:gallery|share-news))/i);
+        if (contentMatch) {
+            const paragraphs = [...contentMatch[1].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+                .map(m => decodeHtmlEntities(m[1].replace(/<[^>]+>/g, ' ')))
+                .filter(p => p.length > 20);
+            if (paragraphs.length > 0) {
+                description = paragraphs.slice(0, 6).join('\n\n');
+            }
+        }
+        if (!description) {
+            description = getMeta('og:description') || getMeta('description') || '';
+        }
+
+        // 5. Galeria de fotos extras (se houver .gallery-container no site da Prefeitura)
+        const gallery = [];
+        const gallerySection = html.match(/<div[^>]+class=["'][^"']*gallery-container[^"']*["'][^>]*>([\s\S]*?)<\/section>|<div[^>]+class=["'][^"']*gallery-container[^"']*["'][^>]*>([\s\S]*?)<div[^>]+class=["'][^"']*share-news/i);
+        if (gallerySection) {
+            const block = gallerySection[1] || gallerySection[2] || '';
+            const hrefMatches = [...block.matchAll(/<a[^>]+href=["']([^"']+\.(?:jpe?g|png|webp))["']/gi)];
+            for (const m of hrefMatches) {
+                try {
+                    const abs = new URL(m[1], parsed.origin).href;
+                    if (abs !== imageUrl && !gallery.includes(abs)) {
+                        gallery.push(abs);
+                    }
+                } catch (_) {}
+            }
+        }
+
+        const category = inferPortalCategory(`${title} ${description}`);
+
+        res.json({
+            title,
+            description,
+            imageUrl,
+            date,
+            category,
+            gallery: gallery.slice(0, 12),
+            link: parsed.href
+        });
+    } catch (err) {
+        console.error('❌ Erro ao importar URL:', err);
+        res.status(500).json({ message: 'Não foi possível ler os dados dessa página. Verifique o link e tente novamente.' });
     }
 });
 

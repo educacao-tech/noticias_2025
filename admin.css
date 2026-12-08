@@ -632,3 +632,166 @@
     margin-bottom: 6px;
 }
 
+/* ========================================================
+   Botão Publicar no GitHub & Importador por URL
+   ======================================================== */
+.btn-publish-github {
+    background: linear-gradient(135deg, #27ae60, #1e8449) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(39, 174, 96, 0.3);
+}
+
+.btn-publish-github:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2ecc71, #239b56) !important;
+    transform: translateY(-1px);
+}
+
+.btn-publish-github:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.btn-import-url {
+    background: #383d7f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-import-url:hover:not(:disabled) {
+    background: #272b5e;
+}
+
+.btn-import-url:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+/* ========================================================
+   Painel de Métricas: Top 5 Mais Lidas & Categorias
+   ======================================================== */
+.admin-metrics-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.admin-metric-card {
+    background: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.admin-metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-metric-header h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.metric-subtitle {
+    font-size: 0.75rem;
+    color: var(--light-text-color);
+    font-weight: 500;
+}
+
+.admin-top-news-list,
+.admin-category-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.metric-rank-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.metric-rank-item:hover {
+    background: rgba(var(--primary-color-rgb), 0.07);
+}
+
+.metric-rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+}
+
+.metric-rank-title {
+    font-weight: 600;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.metric-rank-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    white-space: nowrap;
+}
+
+.metric-bar-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(var(--text-color-rgb), 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.metric-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #383d7f, #007fe2);
+    transition: width 0.4s ease;
+}
+
+.metric-cat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.metric-cat-row:hover {
+    background: rgba(var(--primary-color-rgb), 0.07);
+}
+
+@media (max-width: 900px) {
+    .admin-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
