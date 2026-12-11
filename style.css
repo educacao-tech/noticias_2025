@@ -3367,3 +3367,62 @@ html body:has(.lightbox-overlay.active) div[vw].enabled {
 .hero-carousel-nav.prev {
     left: 18px;
 }
+
+/* ==========================================================================
+   #5 SELO AUTOMÁTICO "✨ NOVA" (Notícias publicadas nos últimos 7 dias)
+   ========================================================================== */
+.official-card-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.badge-new-news {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 9px;
+    min-height: 24px;
+    border-radius: 3px;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    animation: pulseNewBadge 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseNewBadge {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    50% {
+        box-shadow: 0 2px 14px rgba(16, 185, 129, 0.65);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .badge-new-news {
+        animation: none;
+    }
+}
+
+.badge-new-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    border-radius: 14px;
+    pointer-events: none;
+}
+
+/* No modo horizontal oficial, o selo já aparece no cabeçalho ao lado da categoria */
+.news-preview-container.view-official .badge-new-overlay {
+    display: none;
+}

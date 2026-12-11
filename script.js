@@ -369,6 +369,20 @@ const App = {
             const catEl = document.getElementById('reader-category');
             if (catEl) catEl.textContent = '📂 ' + (article.category || 'Geral');
 
+            // Selo automático ✨ NOVA no leitor se publicada nos últimos 7 dias
+            const metaBar = document.querySelector('.reader-meta-bar');
+            if (metaBar) {
+                const existingNewBadge = metaBar.querySelector('.badge-new-news');
+                if (existingNewBadge) existingNewBadge.remove();
+                if (App.news.isRecentNews(article.date)) {
+                    const newSpan = document.createElement('span');
+                    newSpan.className = 'badge-new-news';
+                    newSpan.title = 'Publicada nos últimos 7 dias';
+                    newSpan.textContent = '✨ NOVA';
+                    metaBar.prepend(newSpan);
+                }
+            }
+
             const dateEl = document.getElementById('reader-date');
             if (dateEl) dateEl.textContent = '📅 ' + (article.displayDate || article.date);
 
@@ -1084,6 +1098,8 @@ const App = {
                 ? `${article.readMoreText} →`
                 : '📖 Ler Matéria Completa →';
             const badgeLabel = article.featured ? '⭐ Destaque Especial' : '🎠 Últimas Notícias';
+            const isRecent = this.isRecentNews(article.date);
+            const newBadgeHtml = isRecent ? '<span class="badge-new-news" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : '';
 
             return `
                 <div class="hero-carousel-slide ${isActive ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${!isActive}">
@@ -1100,6 +1116,7 @@ const App = {
                         </div>
                         <div class="hero-content">
                             <div class="hero-badge-row">
+                                ${newBadgeHtml}
                                 <span class="badge-hero ${article.featured ? '' : 'badge-carousel-auto'}">${badgeLabel}</span>
                                 <span class="reading-time">⏱️ ${readingTime}</span>
                                 <span class="badge-views">👁️ ${article.views || 0} acessos</span>
@@ -1196,6 +1213,8 @@ const App = {
             const catName = article.category || 'Educação Básica';
             const catClass = this.getCategoryClass(catName);
             const shortDate = this.formatShortDate(article.date, article.displayDate);
+            const isRecent = this.isRecentNews(article.date);
+            const newBadgeHtml = isRecent ? '<span class="badge-new-news" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : '';
 
             return `
                 <article class="news-card">
@@ -1205,6 +1224,7 @@ const App = {
                                  alt="${article.altText || article.title}"
                                  loading="lazy"
                                  onerror="this.onerror=null; this.src='${fallbackImg}'">
+                            ${isRecent ? '<span class="badge-new-news badge-new-overlay" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : ''}
                             <span class="badge-category-overlay">📂 ${catName}</span>
                             ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                         </div>
@@ -1212,7 +1232,10 @@ const App = {
                     </div>
                     <div class="news-content">
                         <div class="official-card-header">
-                            <span class="card-category-pill ${catClass}">${catName}</span>
+                            <div class="official-card-badges">
+                                ${newBadgeHtml}
+                                <span class="card-category-pill ${catClass}">${catName}</span>
+                            </div>
                             <span class="official-card-date">${shortDate}</span>
                         </div>
                         <div class="card-meta">
@@ -1281,6 +1304,17 @@ const App = {
             if (c.includes('aliment') || c.includes('merend')) return 'cat-alimentacao';
             if (c.includes('event')) return 'cat-eventos';
             return 'cat-geral';
+        },
+
+        isRecentNews(dateStr, maxDays = 7) {
+            if (!dateStr || typeof dateStr !== 'string') return false;
+            const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return false;
+            const newsDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.floor((today - newsDate) / (1000 * 60 * 60 * 24));
+            return diffDays >= 0 && diffDays <= maxDays;
         },
 
         formatShortDate(dateStr, displayDate) {
