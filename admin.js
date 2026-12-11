@@ -26,6 +26,7 @@ const Admin = {
         this.setupDragAndDrop();
         this.setupKeyboardShortcuts();
         this.setupGalleryUpload();
+        this.setupAutoSave();
 
         const token = localStorage.getItem('auth_token');
         if (token && !this.isTokenExpired(token)) {
@@ -1039,6 +1040,11 @@ const Admin = {
     openNewsModal(isEdit = false) {
         const modal = document.getElementById('news-modal');
         const title = document.getElementById('modal-title');
+        const banner = document.getElementById('draft-autosave-banner');
+        const statusEl = document.getElementById('draft-autosave-status');
+        if (banner) banner.classList.add('hidden');
+        if (statusEl) statusEl.classList.add('hidden');
+
         if (!isEdit) {
             this.resetForm();
             if (title) title.textContent = 'Adicionar Nova Notícia';
@@ -1048,11 +1054,146 @@ const Admin = {
                 dateInput.value = today;
                 this.handleDateChange(today);
             }
+            this.checkSavedDraft();
         } else {
             if (title) title.textContent = 'Editar Notícia';
         }
         if (modal) modal.classList.add('visible');
         this.updateLivePreview();
+    },
+
+    /* ================= #5 Rascunho Automático (Auto-Save) ================= */
+    DRAFT_KEY: 'admin_news_form_draft_v1',
+    autoSaveTimer: null,
+
+    setupAutoSave() {
+        const form = document.getElementById('news-form');
+        if (!form) return;
+
+        const scheduleSave = () => {
+            const isEdit = document.getElementById('edit-mode')?.value === 'true';
+            if (isEdit) return;
+            clearTimeout(this.autoSaveTimer);
+            this.autoSaveTimer = setTimeout(() => this.saveDraftNow(), 600);
+        };
+
+        form.addEventListener('input', scheduleSave);
+        form.addEventListener('change', scheduleSave);
+    },
+
+    saveDraftNow() {
+        const isEdit = document.getElementById('edit-mode')?.value === 'true';
+        if (isEdit) return;
+
+        const titleVal = (document.getElementById('title')?.value || '').trim();
+        const descVal = (document.getElementById('description')?.value || '').trim();
+        const linkVal = (document.getElementById('link')?.value || '').trim();
+        const imgVal = (document.getElementById('imageUrl')?.value || '').trim();
+
+        // Só salva rascunho se o usuário já começou a preencher algo relevante
+        if (!titleVal && !descVal && !linkVal && !imgVal && (!this.currentGallery || this.currentGallery.length === 0)) {
+            return;
+        }
+
+        const draft = {
+            title: titleVal,
+            link: linkVal,
+            imageUrl: imgVal,
+            category: document.getElementById('category')?.value || 'Educação Básica',
+            featured: Boolean(document.getElementById('featured')?.checked),
+            inCarousel: document.getElementById('inCarousel') ? document.getElementById('inCarousel').checked : true,
+            published: document.getElementById('published') ? document.getElementById('published').checked : true,
+            date: document.getElementById('date')?.value || '',
+            displayDate: document.getElementById('displayDate')?.value || '',
+            description: descVal,
+            readMoreText: document.getElementById('readMoreText')?.value || '',
+            instagramLink: document.getElementById('instagramLink')?.value || '',
+            altText: document.getElementById('altText')?.value || '',
+            publishAt: document.getElementById('publishAt')?.value || '',
+            gallery: Array.isArray(this.currentGallery) ? this.currentGallery : [],
+            savedAt: new Date().toISOString()
+        };
+
+        try {
+            localStorage.setItem(this.DRAFT_KEY, JSON.stringify(draft));
+            const statusEl = document.getElementById('draft-autosave-status');
+            if (statusEl) {
+                const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                statusEl.textContent = `💾 Rascunho salvo às ${timeStr}`;
+                statusEl.classList.remove('hidden');
+            }
+        } catch (_) {}
+    },
+
+    checkSavedDraft() {
+        try {
+            const raw = localStorage.getItem(this.DRAFT_KEY);
+            if (!raw) return;
+            const draft = JSON.parse(raw);
+            if (!draft || (!draft.title && !draft.description && !draft.link)) return;
+
+            const banner = document.getElementById('draft-autosave-banner');
+            const textEl = document.getElementById('draft-autosave-text');
+            if (banner && textEl) {
+                const timeLabel = draft.savedAt
+                    ? new Date(draft.savedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                    : '';
+                const previewTitle = draft.title ? ` ("${draft.title.slice(0, 42)}${draft.title.length > 42 ? '...' : ''}")` : '';
+                textEl.textContent = `Rascunho salvo automaticamente${timeLabel ? ` em ${timeLabel}` : ''}${previewTitle}.`;
+                banner.classList.remove('hidden');
+            }
+        } catch (_) {}
+    },
+
+    restoreDraft() {
+        try {
+            const raw = localStorage.getItem(this.DRAFT_KEY);
+            if (!raw) return;
+            const draft = JSON.parse(raw);
+
+            if (draft.title !== undefined) document.getElementById('title').value = draft.title;
+            if (draft.link !== undefined) document.getElementById('link').value = draft.link;
+            if (draft.imageUrl !== undefined) document.getElementById('imageUrl').value = draft.imageUrl;
+            if (draft.category) document.getElementById('category').value = draft.category;
+            if (document.getElementById('featured')) document.getElementById('featured').checked = Boolean(draft.featured);
+            if (document.getElementById('inCarousel')) document.getElementById('inCarousel').checked = draft.inCarousel !== false;
+            if (document.getElementById('published')) document.getElementById('published').checked = draft.published !== false;
+            if (draft.date) document.getElementById('date').value = draft.date;
+            if (draft.displayDate) document.getElementById('displayDate').value = draft.displayDate;
+            if (draft.description !== undefined) document.getElementById('description').value = draft.description;
+            if (draft.readMoreText !== undefined) document.getElementById('readMoreText').value = draft.readMoreText;
+            if (draft.instagramLink !== undefined) document.getElementById('instagramLink').value = draft.instagramLink;
+            if (draft.altText !== undefined) document.getElementById('altText').value = draft.altText;
+            if (document.getElementById('publishAt') && draft.publishAt) document.getElementById('publishAt').value = draft.publishAt;
+
+            this.currentGallery = Array.isArray(draft.gallery) ? [...draft.gallery] : [];
+            const imgPreview = document.getElementById('image-preview');
+            if (imgPreview && draft.imageUrl) {
+                imgPreview.src = draft.imageUrl;
+                imgPreview.classList.add('visible');
+            }
+
+            this.renderGalleryPreviews();
+            this.updateLivePreview();
+            const banner = document.getElementById('draft-autosave-banner');
+            if (banner) banner.classList.add('hidden');
+            this.showToast('💾 Rascunho restaurado com sucesso!', 'success', 2500);
+        } catch (_) {
+            this.showToast('Não foi possível restaurar o rascunho.', 'error');
+        }
+    },
+
+    discardDraft() {
+        this.clearSavedDraft();
+        this.showToast('Rascunho descartado.', 'info', 2000);
+    },
+
+    clearSavedDraft() {
+        try { localStorage.removeItem(this.DRAFT_KEY); } catch (_) {}
+        const banner = document.getElementById('draft-autosave-banner');
+        const statusEl = document.getElementById('draft-autosave-status');
+        if (banner) banner.classList.add('hidden');
+        if (statusEl) statusEl.classList.add('hidden');
     },
 
     closeNewsModal() {
@@ -1169,6 +1310,7 @@ const Admin = {
             });
 
             if (response.ok) {
+                if (!isEdit) this.clearSavedDraft();
                 this.showToast(isEdit ? 'Notícia atualizada com sucesso!' : 'Notícia adicionada com sucesso!', 'success');
                 this.closeNewsModal();
                 await this.loadNews();

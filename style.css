@@ -3185,3 +3185,119 @@ html[data-theme="dark"] .batatais-section-title span::after {
         gap: 24px;
     }
 }
+
+/* ==========================================================================
+   #4 NOTÍCIAS RELACIONADAS NO FINAL DO LEITOR
+   ========================================================================== */
+.reader-related-section {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 2px solid var(--border-color);
+}
+
+.reader-related-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    margin: 0 0 16px 0;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent-red);
+}
+
+.reader-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.reader-related-card {
+    background: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.reader-related-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(56, 61, 127, 0.12);
+    border-color: var(--primary-color);
+}
+
+.reader-related-thumb {
+    width: 100%;
+    height: 125px;
+    overflow: hidden;
+    background: rgba(var(--text-color-rgb), 0.05);
+}
+
+.reader-related-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.reader-related-card:hover .reader-related-thumb img {
+    transform: scale(1.04);
+}
+
+.reader-related-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.reader-related-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.reader-related-meta .card-category-pill {
+    font-size: 0.6rem;
+    padding: 3px 7px;
+    min-height: 20px;
+}
+
+.reader-related-date {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted-date-color);
+}
+
+.reader-related-card-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-color);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .reader-related-grid {
+        grid-template-columns: 1fr;
+    }
+    .reader-related-card {
+        flex-direction: row;
+    }
+    .reader-related-thumb {
+        width: 110px;
+        height: auto;
+        min-height: 95px;
+        flex-shrink: 0;
+    }
+}

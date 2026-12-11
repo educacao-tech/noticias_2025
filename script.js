@@ -437,8 +437,58 @@ const App = {
             // Reações
             this.renderReactions(article);
 
-            if (this.modal) this.modal.classList.add('active');
+            // #4 Notícias Relacionadas (mesma categoria)
+            this.renderRelated(article);
+
+            if (this.modal) {
+                this.modal.classList.add('active');
+                this.modal.scrollTop = 0;
+                const card = this.modal.querySelector('.reader-modal-card');
+                if (card) card.scrollTop = 0;
+            }
             document.body.style.overflow = 'hidden';
+        },
+
+        renderRelated(article) {
+            const section = document.getElementById('reader-related-section');
+            const grid = document.getElementById('reader-related-grid');
+            if (!section || !grid) return;
+
+            const currentCat = (article.category || 'Educação Básica').toLowerCase();
+            const others = (App.news.allNews || []).filter(n => n.id !== article.id);
+            const sameCat = others.filter(n => (n.category || 'Educação Básica').toLowerCase() === currentCat);
+            const fallbackOthers = others.filter(n => (n.category || 'Educação Básica').toLowerCase() !== currentCat);
+            const related = [...sameCat, ...fallbackOthers].slice(0, 3);
+
+            if (related.length === 0) {
+                section.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=500&q=80';
+            grid.innerHTML = related.map(item => {
+                const img = App.news.resolveImageUrl(item.imageUrl) || fallbackImg;
+                const catName = item.category || 'Educação Básica';
+                const catClass = App.news.getCategoryClass(catName);
+                const shortDate = App.news.formatShortDate(item.date, item.displayDate);
+                return `
+                    <article class="reader-related-card" onclick="App.reader.open('${item.id}')" title="Ler: ${(item.title || '').replace(/"/g, '&quot;')}">
+                        <div class="reader-related-thumb">
+                            <img src="${img}" alt="${(item.altText || item.title || '').replace(/"/g, '&quot;')}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                        </div>
+                        <div class="reader-related-body">
+                            <div class="reader-related-meta">
+                                <span class="card-category-pill ${catClass}">${catName}</span>
+                                <span class="reader-related-date">${shortDate}</span>
+                            </div>
+                            <h4 class="reader-related-card-title">${item.title}</h4>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            section.classList.remove('hidden');
         },
 
         getDirectLink(articleId) {

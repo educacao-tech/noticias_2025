@@ -795,3 +795,76 @@
     }
 }
 
+/* ========================================================
+   #5 Rascunho Automático (Auto-Save) no Modal
+   ======================================================== */
+.draft-autosave-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #27ae60;
+    background: rgba(39, 174, 96, 0.12);
+    border: 1px solid rgba(39, 174, 96, 0.3);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.draft-autosave-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(56, 61, 127, 0.08);
+    border: 1px solid rgba(56, 61, 127, 0.28);
+    border-left: 4px solid #383d7f;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+    color: var(--text-color);
+}
+
+.draft-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.draft-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-draft-restore {
+    background: #383d7f;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-draft-restore:hover {
+    background: #272b5e;
+}
+
+.btn-draft-discard {
+    background: transparent;
+    color: var(--light-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-draft-discard:hover {
+    color: #e74c3c;
+    border-color: #e74c3c;
+}
+

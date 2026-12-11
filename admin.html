@@ -274,8 +274,23 @@
     <div id="news-modal" class="modal-overlay">
         <div class="modal-content large">
             <div class="modal-title-row">
-                <h3 id="modal-title">Adicionar Nova Notícia</h3>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <h3 id="modal-title">Adicionar Nova Notícia</h3>
+                    <span id="draft-autosave-status" class="draft-autosave-status hidden"></span>
+                </div>
                 <button type="button" class="btn-close-modal" onclick="Admin.closeNewsModal()" title="Fechar Modal">✕</button>
+            </div>
+
+            <!-- Banner de Restauração de Rascunho Automático (#5 Auto-Save) -->
+            <div id="draft-autosave-banner" class="draft-autosave-banner hidden" role="status">
+                <div class="draft-banner-info">
+                    <span>💾</span>
+                    <span id="draft-autosave-text">Encontramos um rascunho salvo automaticamente.</span>
+                </div>
+                <div class="draft-banner-actions">
+                    <button type="button" class="btn-draft-restore" onclick="Admin.restoreDraft()">Restaurar Rascunho</button>
+                    <button type="button" class="btn-draft-discard" onclick="Admin.discardDraft()">Descartar</button>
+                </div>
             </div>
             
             <div class="modal-body-split">

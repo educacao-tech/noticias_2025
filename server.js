@@ -611,13 +611,48 @@ app.delete('/api/news', authenticateToken, async (req, res) => {
 });
 
 /* ========================================================
-   #1 Publicação com 1 Clique no GitHub (Protegida)
+   #1 + #6 Publicação Sincronizada nos 2 Repositórios (Portal + Carrossel)
    ======================================================== */
+const CAROUSEL_REPO_DIR = process.env.CAROUSEL_REPO_DIR || path.resolve(__dirname, '..', 'meu-carrossel-google-sites');
+
+async function syncCarouselRepository(stamp) {
+    try {
+        await fs.access(CAROUSEL_REPO_DIR, constants.F_OK);
+    } catch (_) {
+        return { found: false, synced: false };
+    }
+
+    const carouselOpts = { cwd: CAROUSEL_REPO_DIR, timeout: 30000 };
+    try {
+        const newsContent = await fs.readFile(NEWS_FILE, 'utf8');
+        await fs.writeFile(path.join(CAROUSEL_REPO_DIR, 'news.json'), newsContent, 'utf8');
+
+        await execFileAsync('git', ['add', 'news.json'], carouselOpts);
+        const { stdout: statusOut } = await execFileAsync('git', ['status', '--porcelain', 'news.json'], carouselOpts);
+        let committed = false;
+
+        if (statusOut && statusOut.trim().length > 0) {
+            await execFileAsync('git', ['commit', '-m', `Sincronizar news.json via Painel Admin (${stamp})`], carouselOpts);
+            committed = true;
+        }
+
+        const { stdout: pushOut, stderr: pushErr } = await execFileAsync('git', ['push', 'origin', 'main'], carouselOpts);
+        const combined = `${pushOut || ''}\n${pushErr || ''}`.trim();
+        const pushed = committed || !/Everything up-to-date/i.test(combined);
+        return { found: true, synced: true, pushed };
+    } catch (err) {
+        console.warn('⚠️ Aviso ao sincronizar repositório do carrossel:', err.stderr || err.message);
+        return { found: true, synced: false, error: (err.stderr || err.message || '').split('\n')[0] };
+    }
+}
+
 app.post('/api/publish-github', authenticateToken, async (req, res) => {
     try {
         const gitOpts = { cwd: __dirname, timeout: 30000 };
+        const now = new Date();
+        const stamp = now.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
-        // Garante que news.json e news-data.js estão sincronizados e com URLs públicas
+        // 1. Garante que news.json e news-data.js estão sincronizados e com URLs públicas
         try {
             const raw = await fs.readFile(NEWS_FILE, 'utf8');
             if (raw && raw.trim()) {
@@ -628,31 +663,37 @@ app.post('/api/publish-github', authenticateToken, async (req, res) => {
         await execFileAsync('git', ['add', 'news.json', 'news-data.js', 'uploads'], gitOpts);
 
         const { stdout: statusOut } = await execFileAsync('git', ['status', '--porcelain', 'news.json', 'news-data.js', 'uploads'], gitOpts);
-        let committed = false;
+        let portalCommitted = false;
 
         if (statusOut && statusOut.trim().length > 0) {
-            const now = new Date();
-            const stamp = now.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
             const msg = `Publicacao via Painel Admin (${stamp})`;
             await execFileAsync('git', ['commit', '-m', msg], gitOpts);
-            committed = true;
+            portalCommitted = true;
         }
 
         const { stdout: pushOut, stderr: pushErr } = await execFileAsync('git', ['push', 'origin', 'main'], gitOpts);
         const combined = `${pushOut || ''}\n${pushErr || ''}`.trim();
+        const portalPushed = portalCommitted || !/Everything up-to-date/i.test(combined);
 
-        if (!committed && /Everything up-to-date/i.test(combined)) {
+        // 2. Sincroniza automaticamente o news.json do repositório irmão (meu-carrossel-google-sites)
+        const carouselResult = await syncCarouselRepository(stamp);
+
+        if (!portalPushed && (!carouselResult.found || !carouselResult.pushed)) {
             return res.json({
                 published: false,
-                message: 'Tudo já está atualizado no GitHub! Nenhuma alteração pendente.'
+                message: 'Portal e Carrossel já estão 100% atualizados no GitHub! Nenhuma alteração pendente.'
             });
         }
 
-        console.log(`🚀 Publicação no GitHub concluída por ${req.user.username}`);
-        res.json({
-            published: true,
-            message: 'Publicado com sucesso no GitHub! O portal e o carrossel atualizarão em cerca de 1 minuto.'
-        });
+        let message = 'Publicado com sucesso no GitHub!';
+        if (carouselResult.found && carouselResult.synced) {
+            message = 'Portal de Notícias e Carrossel do Google Sites publicados e sincronizados com sucesso!';
+        } else if (carouselResult.found && !carouselResult.synced) {
+            message = 'Portal publicado no GitHub! (Aviso: não foi possível sincronizar o repositório local do carrossel.)';
+        }
+
+        console.log(`🚀 Publicação sincronizada concluída por ${req.user.username} | Carrossel:`, carouselResult);
+        res.json({ published: true, message, carousel: carouselResult });
     } catch (err) {
         console.error('❌ Erro ao publicar no GitHub:', err);
         const detail = (err.stderr || err.message || 'Falha ao executar git push.').trim();
