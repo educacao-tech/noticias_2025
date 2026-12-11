@@ -3301,3 +3301,18 @@ html[data-theme="dark"] .batatais-section-title span::after {
         flex-shrink: 0;
     }
 }
+
+/* ==========================================================================
+   Posicionamento do botão flutuante VLibras (evita sobrepor setas do Carrossel/Lightbox)
+   ========================================================================== */
+div[vw].enabled {
+    top: auto !important;
+    bottom: 88px !important;
+    right: 12px !important;
+    transform: none !important;
+    z-index: 900 !important;
+}
+
+.lightbox-overlay.active {
+    z-index: 10050;
+}
