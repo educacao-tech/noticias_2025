@@ -1,5 +1,38 @@
 var EMBEDDED_NEWS = [
     {
+        "id": "d4de2e6d-dd18-47e0-86e0-e92516a6fcea",
+        "title": "Alunos de Batatais conquistam quatro premiações na etapa estadual do Prêmio MPT na Escola 2026",
+        "link": "https://www.batatais.sp.gov.br/noticias/alunos-de-batatais-conquistam-quatro-premiacoes-na-etapa-estadual-do-premio-mpt-na-escola-2026",
+        "imageUrl": "https://www.batatais.sp.gov.br/uploads/noticias/capa/medium/news_3993_570_370_202612101252358864930.png",
+        "date": "2026-12-10",
+        "displayDate": "10 de Dezembro de 2026",
+        "description": "Estudantes da rede municipal alcançaram colocações em quatro categorias da premiação, que reconhece trabalhos sobre o combate ao trabalho infantil e a valorização da aprendizagem profissional Alunos da rede municipal de ensino de Batatais conquistaram quatro premiações na etapa estadual/regional do Prêmio MPT na Escola 2026, promovido pelo MPT (Ministério Público do Trabalho), por meio do projeto Resgate a Infância",
+        "readMoreText": "Leia Mais",
+        "instagramLink": "https://www.instagram.com/p/DgxkCGTEWyC/?img_index=1",
+        "altText": "Alunos de Batatais conquistam quatro premiações na etapa estadual do Prêmio MPT na Escola 2026",
+        "category": "Premiações",
+        "featured": false,
+        "inCarousel": true,
+        "published": true,
+        "views": 0,
+        "gallery": [
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101254495023900.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255088928170.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255092921240.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255096405680.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255100168550.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255103508040.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255107321720.png"
+        ],
+        "publishAt": null,
+        "reactions": {
+            "love": 0,
+            "clap": 0,
+            "idea": 0,
+            "party": 0
+        }
+    },
+    {
         "id": "c4e8d6d3-c6d1-4d54-a2dd-8e305ae718df",
         "title": "Prefeitura de Batatais vai reinaugurar escola ‘José Virgílio Braghetto’ após reforma e ampliação",
         "link": "https://www.batatais.sp.gov.br/noticias/prefeitura-de-batatais-vai-reinaugurar-escola-%E2%80%98jose-virgilio-braghetto%E2%80%99-apos-reforma-e-ampliacao",
