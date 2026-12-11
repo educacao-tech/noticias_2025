@@ -28,13 +28,34 @@ const Admin = {
         this.setupGalleryUpload();
 
         const token = localStorage.getItem('auth_token');
-        if (token) {
+        if (token && !this.isTokenExpired(token)) {
             this.showContent();
             this.loadNews();
             this.setupPasswordStrength();
             this.setupSearch();
             this.setupCSVImport();
+        } else if (token) {
+            localStorage.removeItem('auth_token');
+            this.showToast('Sua sessão expirou. Faça login novamente para continuar.', 'info', 4500);
         }
+    },
+
+    isTokenExpired(token) {
+        try {
+            const parts = token.split('.');
+            if (parts.length !== 3) return true;
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (!payload.exp) return false;
+            return Date.now() >= payload.exp * 1000;
+        } catch (_) {
+            return true;
+        }
+    },
+
+    handleExpiredSession() {
+        localStorage.removeItem('auth_token');
+        this.showToast('Sua sessão expirou. Faça login novamente.', 'error', 3500);
+        setTimeout(() => location.reload(), 1800);
     },
 
     /* ================= Tema Claro / Escuro ================= */
@@ -488,6 +509,10 @@ const Admin = {
                 }
             });
             const data = await res.json();
+            if (res.status === 401 || res.status === 403) {
+                this.handleExpiredSession();
+                return;
+            }
             if (res.ok) {
                 this.showToast(`🚀 ${data.message}`, 'success', 5500);
             } else {
@@ -531,6 +556,10 @@ const Admin = {
             });
 
             const data = await res.json();
+            if (res.status === 401 || res.status === 403) {
+                this.handleExpiredSession();
+                return;
+            }
             if (!res.ok) {
                 this.showToast(data.message || 'Não foi possível importar os dados deste link.', 'error', 4500);
                 return;

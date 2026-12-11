@@ -232,7 +232,7 @@ app.post('/api/login', rateLimitLogin, async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (isMatch) {
             req.resetFailedLogin();
-            const token = jwt.sign({ id: user.id, username: user.username }, SECRET_KEY, { expiresIn: '8h' });
+            const token = jwt.sign({ id: user.id, username: user.username }, SECRET_KEY, { expiresIn: '30d' });
             return res.json({ token, username: user.username });
         }
         req.recordFailedLogin();
@@ -243,6 +243,11 @@ app.post('/api/login', rateLimitLogin, async (req, res) => {
     }
 
     res.status(401).json({ message: 'Credenciais inválidas' });
+});
+
+// Verifica se o token salvo ainda é válido
+app.get('/api/verify-token', authenticateToken, (req, res) => {
+    res.json({ valid: true, username: req.user.username });
 });
 
 // Alterar senha do usuário logado
