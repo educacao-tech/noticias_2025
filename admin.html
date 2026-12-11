@@ -524,9 +524,23 @@
                         <input type="checkbox" id="radar-only-new" checked onchange="Admin.renderRadarList()">
                         <span>Mostrar somente novas</span>
                     </label>
+                    <button type="button" id="btn-radar-import-all" class="btn-radar-import-all hidden" onclick="Admin.importAllNewFromRadar()" title="Importar e salvar todas as notícias novas de uma só vez">
+                        ⚡ Importar Todas
+                    </button>
                     <button type="button" id="btn-radar-refresh" class="btn-secondary-action" onclick="Admin.fetchRadarNews()" style="padding: 6px 12px; font-size: 0.82rem;">
                         🔄 Atualizar Lista
                     </button>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso de Importação em Lote (#4) -->
+            <div id="radar-batch-progress" class="radar-batch-progress hidden" role="status">
+                <div class="radar-batch-header">
+                    <span id="radar-batch-text">Importando notícias...</span>
+                    <span id="radar-batch-percent">0%</span>
+                </div>
+                <div class="radar-batch-track">
+                    <div id="radar-batch-fill" class="radar-batch-fill" style="width: 0%;"></div>
                 </div>
             </div>
 

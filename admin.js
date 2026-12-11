@@ -645,14 +645,7 @@ const Admin = {
             }
 
             this.radarItems = Array.isArray(data.items) ? data.items : [];
-            const newCount = this.radarItems.filter(i => !i.alreadyImported).length;
-            const existingCount = this.radarItems.length - newCount;
-
-            if (summaryEl) {
-                summaryEl.innerHTML = newCount > 0
-                    ? `✨ <strong>${newCount} ${newCount === 1 ? 'nova notícia encontrada' : 'novas notícias encontradas'}</strong> (${existingCount} já cadastradas)`
-                    : `✅ Tudo em dia! Todas as ${this.radarItems.length} notícias recentes de Educação já estão no portal.`;
-            }
+            this.updateRadarSummary();
             this.renderRadarList();
         } catch (err) {
             console.error('Erro no Radar:', err);
@@ -790,15 +783,7 @@ const Admin = {
             }
 
             item.alreadyImported = true;
-            const newCount = this.radarItems.filter(i => !i.alreadyImported).length;
-            const existingCount = this.radarItems.length - newCount;
-            const summaryEl = document.getElementById('radar-summary');
-            if (summaryEl) {
-                summaryEl.innerHTML = newCount > 0
-                    ? `✨ <strong>${newCount} ${newCount === 1 ? 'nova notícia encontrada' : 'novas notícias encontradas'}</strong> (${existingCount} já cadastradas)`
-                    : `✅ Tudo em dia! Todas as ${this.radarItems.length} notícias recentes de Educação já estão no portal.`;
-            }
-
+            this.updateRadarSummary();
             this.renderRadarList();
             await this.loadNews();
             this.showToast(`✅ "${articlePayload.title}" importada e salva! Clique em "🚀 Publicar no Site" quando quiser enviar ao ar.`, 'success', 5000);
@@ -810,6 +795,128 @@ const Admin = {
                 btnEl.textContent = '⚡ Importar e Salvar';
             }
         }
+    },
+
+    updateRadarSummary() {
+        const newCount = this.radarItems.filter(i => !i.alreadyImported).length;
+        const existingCount = this.radarItems.length - newCount;
+        const summaryEl = document.getElementById('radar-summary');
+        if (summaryEl) {
+            summaryEl.innerHTML = newCount > 0
+                ? `✨ <strong>${newCount} ${newCount === 1 ? 'nova notícia encontrada' : 'novas notícias encontradas'}</strong> (${existingCount} já cadastradas)`
+                : `✅ Tudo em dia! Todas as ${this.radarItems.length} notícias recentes de Educação já estão no portal.`;
+        }
+        const batchBtn = document.getElementById('btn-radar-import-all');
+        if (batchBtn) {
+            if (newCount > 0) {
+                batchBtn.textContent = `⚡ Importar Todas (${newCount})`;
+                batchBtn.classList.remove('hidden');
+            } else {
+                batchBtn.classList.add('hidden');
+            }
+        }
+    },
+
+    async importAllNewFromRadar() {
+        const pending = this.radarItems
+            .map((item, idx) => ({ item, idx }))
+            .filter(({ item }) => !item.alreadyImported);
+
+        if (pending.length === 0) {
+            this.showToast('Todas as notícias já estão importadas!', 'info', 2500);
+            return;
+        }
+
+        const token = localStorage.getItem('auth_token');
+        const batchBtn = document.getElementById('btn-radar-import-all');
+        const refreshBtn = document.getElementById('btn-radar-refresh');
+        const progressBox = document.getElementById('radar-batch-progress');
+        const progressText = document.getElementById('radar-batch-text');
+        const progressPct = document.getElementById('radar-batch-percent');
+        const progressFill = document.getElementById('radar-batch-fill');
+
+        if (batchBtn) { batchBtn.disabled = true; batchBtn.textContent = '⏳ Importando...'; }
+        if (refreshBtn) refreshBtn.disabled = true;
+        if (progressBox) progressBox.classList.remove('hidden');
+
+        let importedCount = 0;
+        let failedCount = 0;
+
+        for (let i = 0; i < pending.length; i++) {
+            const { item } = pending[i];
+            const pct = Math.round((i / pending.length) * 100);
+            if (progressText) progressText.textContent = `Importando ${i + 1} de ${pending.length}: ${item.title.slice(0, 52)}...`;
+            if (progressPct) progressPct.textContent = `${pct}%`;
+            if (progressFill) progressFill.style.width = `${pct}%`;
+
+            try {
+                const importRes = await fetch(`${API_BASE}/api/import-url`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ url: item.link })
+                });
+
+                if (importRes.status === 401 || importRes.status === 403) {
+                    this.handleExpiredSession();
+                    return;
+                }
+
+                const full = importRes.ok ? await importRes.json() : {};
+                const finalDate = full.date || item.date;
+
+                const articlePayload = {
+                    title: full.title || item.title,
+                    link: item.link,
+                    imageUrl: full.imageUrl || item.imageUrl,
+                    date: finalDate,
+                    displayDate: this.formatBrazilianDisplayDate(finalDate),
+                    description: full.description || item.summary || item.title,
+                    category: full.category || item.category || 'Educação Básica',
+                    altText: full.title || item.title,
+                    readMoreText: 'Leia Mais',
+                    gallery: Array.isArray(full.gallery) ? full.gallery : [],
+                    featured: false,
+                    inCarousel: true,
+                    published: true
+                };
+
+                const saveRes = await fetch(this.API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(articlePayload)
+                });
+
+                if (saveRes.ok) {
+                    item.alreadyImported = true;
+                    importedCount++;
+                } else {
+                    failedCount++;
+                }
+            } catch (_) {
+                failedCount++;
+            }
+        }
+
+        if (progressText) progressText.textContent = `✅ Concluído! ${importedCount} ${importedCount === 1 ? 'notícia importada' : 'notícias importadas'}${failedCount ? ` (${failedCount} falharam)` : ''}.`;
+        if (progressPct) progressPct.textContent = '100%';
+        if (progressFill) progressFill.style.width = '100%';
+
+        if (batchBtn) batchBtn.disabled = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+
+        this.updateRadarSummary();
+        this.renderRadarList();
+        await this.loadNews();
+
+        this.showToast(
+            `⚡ ${importedCount} ${importedCount === 1 ? 'notícia importada' : 'notícias importadas'} com sucesso! Clique em "🚀 Publicar no Site" para enviar ao ar.`,
+            'success',
+            5500
+        );
+
+        setTimeout(() => {
+            if (progressBox) progressBox.classList.add('hidden');
+        }, 3500);
     },
 
     async reviewFromRadar(index) {
@@ -1048,6 +1155,9 @@ const Admin = {
                 </div>
 
                 <div class="admin-card-actions">
+                    <button class="btn-item-action social" onclick="Admin.copySocialPost('${item.id}')" title="Copiar post pronto com emojis, resumo, link direto e hashtags para WhatsApp/Instagram">
+                        📲 Copiar Post
+                    </button>
                     <button class="btn-item-action edit" onclick="Admin.editById('${item.id}')" title="Editar dados da notícia">
                         ✏️ Editar
                     </button>
@@ -1103,6 +1213,55 @@ const Admin = {
         this.renderNewsList();
         const toolbar = document.querySelector('.admin-toolbar-card');
         if (toolbar) toolbar.scrollIntoView({ behavior: 'smooth' });
+    },
+
+    /* ================= #3 Copiar Post Pronto (WhatsApp / Instagram) ================= */
+    async copySocialPost(id) {
+        const item = this.allNews.find(n => n.id === id);
+        if (!item) return;
+
+        const cleanDesc = (item.description || '')
+            .replace(/\*\*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const shortDesc = cleanDesc.length > 240 ? `${cleanDesc.slice(0, 237)}...` : cleanDesc;
+        const directLink = `https://educacao-tech.github.io/noticias_2025/?noticia=${encodeURIComponent(item.id)}`;
+        const catTag = (item.category || 'Educacao')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9]/g, '');
+
+        const postText = [
+            `📢 *${item.title}*`,
+            '',
+            `📅 ${item.displayDate || item.date} | 📂 ${item.category || 'Educação Básica'}`,
+            '',
+            shortDesc,
+            '',
+            `🔗 Leia a matéria completa:`,
+            directLink,
+            '',
+            `🏛️ Secretaria Municipal de Educação de Batatais`,
+            `#EducaçãoBatatais #SMEBatatais #Batatais${catTag ? ` #${catTag}` : ''}`
+        ].join('\n');
+
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(postText);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = postText;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            this.showToast('📲 Post pronto copiado! Cole no WhatsApp ou Instagram.', 'success', 3500);
+        } catch (_) {
+            this.showToast('Não foi possível copiar automaticamente. Tente novamente.', 'error');
+        }
     },
 
     /* ================= Ações Rápidas (Publicar / Duplicar) ================= */
