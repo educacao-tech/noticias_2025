@@ -203,6 +203,9 @@
                         <button class="btn-primary-action" onclick="Admin.openNewsModal()">
                             <span>➕</span> Nova Notícia
                         </button>
+                        <button class="btn-radar-action" onclick="Admin.openRadarModal()" title="Consultar batatais.sp.gov.br/noticias (Educação) e importar novidades com 1 clique">
+                            <span>🔄</span> Buscar Novas da Educação
+                        </button>
                         <button class="btn-secondary-action" onclick="Admin.triggerCSVImport()">
                             <span>📥</span> Importar CSV
                         </button>
@@ -499,6 +502,36 @@
             <h4 style="margin: 0 0 10px 0; color: var(--text-color);">Usuários Ativos</h4>
             <div id="users-list-container" style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
                 <!-- Carregado via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= #2 Modal Radar de Notícias da Prefeitura (Educação) ================= -->
+    <div id="radar-modal" class="modal-overlay">
+        <div class="modal-content large radar-modal-content">
+            <div class="modal-title-row">
+                <div>
+                    <h3 style="margin: 0;">🔄 Radar Automático — Prefeitura de Batatais (Educação)</h3>
+                    <small style="color: var(--light-text-color);">Consulta direta em <code>batatais.sp.gov.br/noticias</code> filtrando a categoria Educação</small>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="Admin.closeRadarModal()" title="Fechar Radar">✕</button>
+            </div>
+
+            <div class="radar-toolbar">
+                <div id="radar-summary" class="radar-summary">Pronto para consultar a Prefeitura...</div>
+                <div class="radar-toolbar-controls">
+                    <label class="radar-filter-toggle">
+                        <input type="checkbox" id="radar-only-new" checked onchange="Admin.renderRadarList()">
+                        <span>Mostrar somente novas</span>
+                    </label>
+                    <button type="button" id="btn-radar-refresh" class="btn-secondary-action" onclick="Admin.fetchRadarNews()" style="padding: 6px 12px; font-size: 0.82rem;">
+                        🔄 Atualizar Lista
+                    </button>
+                </div>
+            </div>
+
+            <div id="radar-results-list" class="radar-results-list">
+                <!-- Preenchido via JS -->
             </div>
         </div>
     </div>

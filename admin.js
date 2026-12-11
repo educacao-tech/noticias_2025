@@ -605,6 +605,224 @@ const Admin = {
         }
     },
 
+    /* ================= #2 Radar Automático de Notícias da Prefeitura ================= */
+    radarItems: [],
+
+    openRadarModal() {
+        const modal = document.getElementById('radar-modal');
+        if (modal) modal.classList.add('visible');
+        this.fetchRadarNews();
+    },
+
+    closeRadarModal() {
+        const modal = document.getElementById('radar-modal');
+        if (modal) modal.classList.remove('visible');
+    },
+
+    async fetchRadarNews() {
+        const listEl = document.getElementById('radar-results-list');
+        const summaryEl = document.getElementById('radar-summary');
+        const refreshBtn = document.getElementById('btn-radar-refresh');
+        const token = localStorage.getItem('auth_token');
+
+        if (summaryEl) summaryEl.textContent = '⏳ Consultando batatais.sp.gov.br/noticias (Categoria Educação)...';
+        if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:30px;color:var(--light-text-color);">Buscando notícias recentes no portal oficial da Prefeitura...</div>';
+        if (refreshBtn) refreshBtn.disabled = true;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/radar-batatais`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.status === 401 || res.status === 403) {
+                this.handleExpiredSession();
+                return;
+            }
+            const data = await res.json();
+            if (!res.ok) {
+                if (summaryEl) summaryEl.textContent = '⚠️ Erro ao consultar a Prefeitura.';
+                if (listEl) listEl.innerHTML = `<p style="color:#e74c3c;padding:14px;">${data.message || 'Não foi possível carregar as notícias.'}</p>`;
+                return;
+            }
+
+            this.radarItems = Array.isArray(data.items) ? data.items : [];
+            const newCount = this.radarItems.filter(i => !i.alreadyImported).length;
+            const existingCount = this.radarItems.length - newCount;
+
+            if (summaryEl) {
+                summaryEl.innerHTML = newCount > 0
+                    ? `✨ <strong>${newCount} ${newCount === 1 ? 'nova notícia encontrada' : 'novas notícias encontradas'}</strong> (${existingCount} já cadastradas)`
+                    : `✅ Tudo em dia! Todas as ${this.radarItems.length} notícias recentes de Educação já estão no portal.`;
+            }
+            this.renderRadarList();
+        } catch (err) {
+            console.error('Erro no Radar:', err);
+            if (summaryEl) summaryEl.textContent = '❌ Erro de conexão com o servidor local.';
+            if (listEl) listEl.innerHTML = '<p style="color:#e74c3c;padding:14px;">Certifique-se de que o servidor (npm start) está em execução.</p>';
+        } finally {
+            if (refreshBtn) refreshBtn.disabled = false;
+        }
+    },
+
+    renderRadarList() {
+        const listEl = document.getElementById('radar-results-list');
+        if (!listEl) return;
+
+        const onlyNew = document.getElementById('radar-only-new')?.checked;
+        const visible = this.radarItems
+            .map((item, idx) => ({ item, idx }))
+            .filter(({ item }) => !onlyNew || !item.alreadyImported);
+
+        if (visible.length === 0) {
+            listEl.innerHTML = `
+                <div style="text-align:center;padding:34px 16px;color:var(--light-text-color);">
+                    <div style="font-size:2rem;margin-bottom:8px;">🎉</div>
+                    <strong>Nenhuma novidade pendente!</strong><br>
+                    <small>Desmarque "Mostrar somente novas" acima se quiser ver as matérias já cadastradas.</small>
+                </div>
+            `;
+            return;
+        }
+
+        const fallbackImg = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=400&q=80';
+        listEl.innerHTML = visible.map(({ item, idx }) => `
+            <div class="radar-item-card ${item.alreadyImported ? 'is-existing' : 'is-new'}">
+                <img src="${item.imageUrl || fallbackImg}" alt="" class="radar-item-thumb" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                <div class="radar-item-body">
+                    <div class="radar-item-meta">
+                        ${item.alreadyImported
+                            ? '<span class="radar-badge-done">✅ Já no portal</span>'
+                            : '<span class="radar-badge-new">✨ Nova na Prefeitura</span>'}
+                        <span>📅 ${item.displayDate}</span>
+                        <span>📂 ${item.category}</span>
+                        <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-color);font-weight:600;text-decoration:none;">Ver original ↗</a>
+                    </div>
+                    <h4 class="radar-item-title">${item.title}</h4>
+                    <p class="radar-item-summary">${item.summary || ''}</p>
+                </div>
+                <div class="radar-item-actions">
+                    ${item.alreadyImported ? '' : `
+                        <button type="button" class="btn-radar-quick" onclick="Admin.quickImportFromRadar(${idx}, this)" title="Puxa o texto completo + galeria e já salva no portal">
+                            ⚡ Importar e Salvar
+                        </button>
+                    `}
+                    <button type="button" class="btn-radar-review" onclick="Admin.reviewFromRadar(${idx})" title="Abre no formulário para revisar ou editar antes de salvar">
+                        ✏️ Revisar antes
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    formatBrazilianDisplayDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return isoDate || '';
+        const [year, month, day] = isoDate.slice(0, 10).split('-');
+        const months = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+        const mName = months[parseInt(month, 10) - 1] || month;
+        return `${day} de ${mName} de ${year}`;
+    },
+
+    async quickImportFromRadar(index, btnEl) {
+        const item = this.radarItems[index];
+        if (!item) return;
+
+        const token = localStorage.getItem('auth_token');
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = '⏳ Importando...';
+        }
+
+        try {
+            // 1. Busca o texto completo + galeria da matéria
+            const importRes = await fetch(`${API_BASE}/api/import-url`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ url: item.link })
+            });
+
+            if (importRes.status === 401 || importRes.status === 403) {
+                this.handleExpiredSession();
+                return;
+            }
+
+            const full = importRes.ok ? await importRes.json() : {};
+            const finalDate = full.date || item.date;
+
+            const articlePayload = {
+                title: full.title || item.title,
+                link: item.link,
+                imageUrl: full.imageUrl || item.imageUrl,
+                date: finalDate,
+                displayDate: this.formatBrazilianDisplayDate(finalDate),
+                description: full.description || item.summary || item.title,
+                category: full.category || item.category || 'Educação Básica',
+                altText: full.title || item.title,
+                readMoreText: 'Leia Mais',
+                gallery: Array.isArray(full.gallery) ? full.gallery : [],
+                featured: false,
+                inCarousel: true,
+                published: true
+            };
+
+            // 2. Salva diretamente no portal
+            const saveRes = await fetch(this.API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(articlePayload)
+            });
+
+            if (!saveRes.ok) {
+                const errData = await saveRes.json().catch(() => ({}));
+                this.showToast(errData.message || 'Erro ao salvar notícia importada.', 'error');
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = '⚡ Importar e Salvar';
+                }
+                return;
+            }
+
+            item.alreadyImported = true;
+            const newCount = this.radarItems.filter(i => !i.alreadyImported).length;
+            const existingCount = this.radarItems.length - newCount;
+            const summaryEl = document.getElementById('radar-summary');
+            if (summaryEl) {
+                summaryEl.innerHTML = newCount > 0
+                    ? `✨ <strong>${newCount} ${newCount === 1 ? 'nova notícia encontrada' : 'novas notícias encontradas'}</strong> (${existingCount} já cadastradas)`
+                    : `✅ Tudo em dia! Todas as ${this.radarItems.length} notícias recentes de Educação já estão no portal.`;
+            }
+
+            this.renderRadarList();
+            await this.loadNews();
+            this.showToast(`✅ "${articlePayload.title}" importada e salva! Clique em "🚀 Publicar no Site" quando quiser enviar ao ar.`, 'success', 5000);
+        } catch (err) {
+            console.error('Erro ao importar do Radar:', err);
+            this.showToast('Erro de conexão ao importar notícia.', 'error');
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.textContent = '⚡ Importar e Salvar';
+            }
+        }
+    },
+
+    async reviewFromRadar(index) {
+        const item = this.radarItems[index];
+        if (!item) return;
+
+        this.closeRadarModal();
+        this.openNewsModal(false);
+        const linkInput = document.getElementById('link');
+        if (linkInput) linkInput.value = item.link;
+        await this.importFromLink();
+    },
+
     
 
     handlePageSizeChange() {

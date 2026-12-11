@@ -867,6 +867,130 @@ app.post('/api/import-url', authenticateToken, async (req, res) => {
     }
 });
 
+/* ========================================================
+   #2 Radar Automático de Notícias da Prefeitura (Categoria Educação)
+   ======================================================== */
+function normalizeTextKey(str) {
+    if (!str) return '';
+    return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function normalizeUrlKey(url) {
+    if (!url || typeof url !== 'string') return '';
+    return url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+}
+
+app.get('/api/radar-batatais', authenticateToken, async (req, res) => {
+    try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+
+        const body = new URLSearchParams({
+            act: 'procurar',
+            category: '5', // Categoria 5 = Educação no portal batatais.sp.gov.br
+            pesquisar_noticias: ''
+        });
+
+        const response = await fetch('https://www.batatais.sp.gov.br/noticias', {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (compatible; PortalEducacaoBatatais/1.0)',
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: body.toString()
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) {
+            return res.status(502).json({ message: `O site da Prefeitura retornou HTTP ${response.status}.` });
+        }
+
+        const html = await response.text();
+
+        // Lê notícias já cadastradas no portal para detectar duplicatas
+        let existingNews = [];
+        try {
+            const raw = await fs.readFile(NEWS_FILE, 'utf8');
+            existingNews = raw ? JSON.parse(raw) : [];
+        } catch (_) {
+            existingNews = [];
+        }
+
+        const existingLinks = new Set(existingNews.map(n => normalizeUrlKey(n.link)).filter(Boolean));
+        const existingTitles = existingNews.map(n => normalizeTextKey(n.title)).filter(Boolean);
+
+        // Divide o HTML por cada card de notícia (<div class="card flex-row"...)
+        const cardBlocks = html.split(/<div[^>]+class=["'][^"']*card\s+flex-row[^"']*["'][^>]*>/i).slice(1);
+        const items = [];
+        const seenLinks = new Set();
+
+        for (const block of cardBlocks) {
+            const titleMatch = block.match(/<h5[^>]*class=["'][^"']*card-title[^"']*["'][^>]*>([\s\S]*?)<\/h5>/i);
+            const subtitleMatch = block.match(/<h6[^>]*class=["'][^"']*card-subtitle[^"']*["'][^>]*>([\s\S]*?)<\/h6>/i);
+            const dateMatch = block.match(/<span[^>]*class=["'][^"']*card-date[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+            const imgMatch = block.match(/<img[^>]+src=["']([^"']+)["']/i);
+            const linkMatch = block.match(/<a[^>]+href=["']([^"']+)["'][^>]*class=["'][^"']*stretched-link[^"']*["']/i)
+                || block.match(/<a[^>]+class=["'][^"']*stretched-link[^"']*["'][^>]*href=["']([^"']+)["']/i);
+
+            if (!titleMatch || !linkMatch) continue;
+
+            const title = decodeHtmlEntities(titleMatch[1].replace(/<[^>]+>/g, ' '));
+            const summary = subtitleMatch ? decodeHtmlEntities(subtitleMatch[1].replace(/<[^>]+>/g, ' ')) : '';
+            const rawDate = dateMatch ? decodeHtmlEntities(dateMatch[1].replace(/<[^>]+>/g, ' ')) : '';
+            let isoDate = new Date().toISOString().slice(0, 10);
+            const dm = rawDate.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            if (dm) isoDate = `${dm[3]}-${dm[2]}-${dm[1]}`;
+
+            let link = linkMatch[1].trim();
+            if (!/^https?:\/\//i.test(link)) {
+                link = `https://www.batatais.sp.gov.br/${link.replace(/^\/+/, '')}`;
+            }
+
+            const normLink = normalizeUrlKey(link);
+            if (seenLinks.has(normLink)) continue;
+            seenLinks.add(normLink);
+
+            let imageUrl = imgMatch ? imgMatch[1].trim() : '';
+            if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+                imageUrl = `https://www.batatais.sp.gov.br/${imageUrl.replace(/^\/+/, '')}`;
+            }
+
+            const normTitle = normalizeTextKey(title);
+            const alreadyImported = existingLinks.has(normLink) ||
+                existingTitles.some(et => et === normTitle || (normTitle.length > 25 && (et.includes(normTitle.slice(0, 32)) || normTitle.includes(et.slice(0, 32)))));
+
+            items.push({
+                title,
+                summary,
+                date: isoDate,
+                displayDate: rawDate || isoDate,
+                imageUrl,
+                link,
+                category: inferPortalCategory(`${title} ${summary}`),
+                alreadyImported
+            });
+        }
+
+        const newCount = items.filter(i => !i.alreadyImported).length;
+        console.log(`🔄 Radar Batatais consultado por ${req.user.username}: ${items.length} matérias (${newCount} novas)`);
+        res.json({
+            totalFound: items.length,
+            newCount,
+            items
+        });
+    } catch (err) {
+        console.error('❌ Erro no Radar Batatais:', err);
+        res.status(500).json({ message: 'Não foi possível consultar o site da Prefeitura no momento.' });
+    }
+});
+
 // Rota de atalho para o painel administrativo
 app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'admin.html'));
