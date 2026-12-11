@@ -254,6 +254,8 @@ const App = {
             this.updateImage();
             this.modal.classList.add('active');
             document.body.style.overflow = 'hidden'; // Evita scroll do fundo
+            const vw = document.querySelector('div[vw]');
+            if (vw) vw.style.setProperty('display', 'none', 'important');
         },
 
         close() {
@@ -261,6 +263,8 @@ const App = {
             this.modal.classList.remove('active');
             if (this.mainImg) this.mainImg.classList.remove('zoomed');
             document.body.style.overflow = '';
+            const vw = document.querySelector('div[vw]');
+            if (vw) vw.style.removeProperty('display');
         },
 
         goTo(index) {

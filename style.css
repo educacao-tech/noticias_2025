@@ -3305,14 +3305,43 @@ html[data-theme="dark"] .batatais-section-title span::after {
 /* ==========================================================================
    Posicionamento do botão flutuante VLibras (evita sobrepor setas do Carrossel/Lightbox)
    ========================================================================== */
-div[vw].enabled {
+html body div[vw].enabled,
+html body [vw].enabled {
+    position: fixed !important;
     top: auto !important;
-    bottom: 88px !important;
-    right: 12px !important;
+    bottom: 90px !important;
+    right: 16px !important;
+    left: auto !important;
+    margin: 0 !important;
     transform: none !important;
     z-index: 900 !important;
 }
 
+html body div[vw].enabled [vw-access-button],
+html body [vw] [vw-access-button] {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+/* Enquanto o visualizador de fotos em tela cheia estiver aberto, esconde o VLibras para não tampar a seta */
+html body:has(.lightbox-overlay.active) div[vw].enabled {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 .lightbox-overlay.active {
-    z-index: 10050;
+    z-index: 10050 !important;
+}
+
+/* Afasta ligeiramente a seta direita do carrossel da borda da tela */
+.hero-carousel-nav.next {
+    right: 18px;
+}
+
+.hero-carousel-nav.prev {
+    left: 18px;
 }
