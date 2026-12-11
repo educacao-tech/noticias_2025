@@ -1,5 +1,38 @@
 var EMBEDDED_NEWS = [
     {
+        "id": "7830ea08-5251-4ddd-bfc4-2f14fac37945",
+        "title": "Ginástica olímpica de Batatais conquista medalhas em competição regional",
+        "link": "https://www.batatais.sp.gov.br/noticias/ginastica-olimpica-de-batatais-conquista-medalhas-em-competicao-regional",
+        "imageUrl": "https://www.batatais.sp.gov.br/uploads/noticias/capa/medium/news_3994_570_370_202612101357597672810.jpg",
+        "date": "2026-12-10",
+        "displayDate": "10 de Dezembro de 2026",
+        "description": "Atletas do projeto municipal subiram ao pódio em provas individuais e por equipes na etapa da Liga Intermunicipal A equipe de Ginástica Olímpica de Batatais conquistou medalhas na etapa da Liga Intermunicipal de Ginástica Olímpica, realizada no último final de semana, em Araraquara (SP)",
+        "readMoreText": "Leia Mais",
+        "instagramLink": "https://www.instagram.com/p/DgxuQ-VkZ6C/?img_index=1",
+        "altText": "Ginástica olímpica de Batatais conquista medalhas em competição regional",
+        "category": "Premiações",
+        "featured": false,
+        "inCarousel": true,
+        "published": true,
+        "views": 0,
+        "gallery": [
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356100594250.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356101902940.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356104615050.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356107637150.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356110167800.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356113735580.jpeg",
+            "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3994/large/noticia_202612101356117140680.jpeg"
+        ],
+        "publishAt": null,
+        "reactions": {
+            "love": 0,
+            "clap": 0,
+            "idea": 0,
+            "party": 0
+        }
+    },
+    {
         "id": "d4de2e6d-dd18-47e0-86e0-e92516a6fcea",
         "title": "Alunos de Batatais conquistam quatro premiações na etapa estadual do Prêmio MPT na Escola 2026",
         "link": "https://www.batatais.sp.gov.br/noticias/alunos-de-batatais-conquistam-quatro-premiacoes-na-etapa-estadual-do-premio-mpt-na-escola-2026",
@@ -14,7 +47,7 @@ var EMBEDDED_NEWS = [
         "featured": false,
         "inCarousel": true,
         "published": true,
-        "views": 0,
+        "views": 1,
         "gallery": [
             "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101254495023900.jpeg",
             "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255088928170.jpeg",
