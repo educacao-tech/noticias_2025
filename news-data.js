@@ -47,7 +47,7 @@ var EMBEDDED_NEWS = [
         "featured": false,
         "inCarousel": true,
         "published": true,
-        "views": 3,
+        "views": 4,
         "gallery": [
             "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101254495023900.jpeg",
             "https://www.batatais.sp.gov.br/uploads/noticias/galeria/3993/large/noticia_202612101255088928170.jpeg",
