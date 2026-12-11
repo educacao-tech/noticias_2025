@@ -1,4 +1,4 @@
-const CACHE_NAME = 'escola-noticias-v7';
+const CACHE_NAME = 'escola-noticias-v8';
 const STATIC_ASSETS = [
     './',
     './index.html',

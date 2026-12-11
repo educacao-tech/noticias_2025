@@ -3327,14 +3327,36 @@ html body [vw] [vw-access-button] {
     transform: none !important;
 }
 
-/* Enquanto o visualizador de fotos em tela cheia estiver aberto, esconde o VLibras para não tampar a seta */
+/* Enquanto o visualizador de fotos em tela cheia estiver aberto, esconde o VLibras e afasta as setas da borda */
+body.lightbox-is-open [vw],
+body.lightbox-is-open [vw-access-button],
+body.lightbox-is-open [vw-plugin-wrapper],
 html body:has(.lightbox-overlay.active) div[vw].enabled {
+    display: none !important;
+    visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
 }
 
 .lightbox-overlay.active {
-    z-index: 10050 !important;
+    z-index: 2147483647 !important;
+}
+
+.lightbox-nav-btn.next {
+    margin-right: 68px;
+}
+
+.lightbox-nav-btn.prev {
+    margin-left: 68px;
+}
+
+@media (max-width: 768px) {
+    .lightbox-nav-btn.next {
+        margin-right: 12px;
+    }
+    .lightbox-nav-btn.prev {
+        margin-left: 12px;
+    }
 }
 
 /* Afasta ligeiramente a seta direita do carrossel da borda da tela */

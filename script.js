@@ -253,18 +253,24 @@ const App = {
 
             this.updateImage();
             this.modal.classList.add('active');
+            document.body.classList.add('lightbox-is-open');
             document.body.style.overflow = 'hidden'; // Evita scroll do fundo
-            const vw = document.querySelector('div[vw]');
-            if (vw) vw.style.setProperty('display', 'none', 'important');
+            document.querySelectorAll('[vw], [vw-access-button], [vw-plugin-wrapper]').forEach(el => {
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('visibility', 'hidden', 'important');
+            });
         },
 
         close() {
             if (!this.modal) return;
             this.modal.classList.remove('active');
+            document.body.classList.remove('lightbox-is-open');
             if (this.mainImg) this.mainImg.classList.remove('zoomed');
             document.body.style.overflow = '';
-            const vw = document.querySelector('div[vw]');
-            if (vw) vw.style.removeProperty('display');
+            document.querySelectorAll('[vw], [vw-access-button], [vw-plugin-wrapper]').forEach(el => {
+                el.style.removeProperty('display');
+                el.style.removeProperty('visibility');
+            });
         },
 
         goTo(index) {
