@@ -3773,3 +3773,174 @@ html body:has(.lightbox-overlay.active) div[vw].enabled {
     height: 100%;
     border: 0;
 }
+
+/* ==========================================================================
+   TOPO COMPACTO (Reduz ~60% do espaço acima da primeira notícia)
+   ========================================================================== */
+.compact-topbar {
+    padding: 6px 0 !important;
+}
+
+.topbar-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.topbar-brand-link:hover {
+    opacity: 0.92;
+}
+
+.topbar-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.topbar-icon-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.topbar-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+}
+
+.compact-topbar .access-btn {
+    padding: 3px 8px;
+    font-size: 0.74rem;
+}
+
+.compact-topbar .btn-install-pwa {
+    padding: 4px 10px;
+    font-size: 0.74rem;
+}
+
+/* Faixa 2: Título NOTÍCIAS + Busca lado a lado */
+.compact-header-bar {
+    max-width: 1320px;
+    margin: 12px auto 10px;
+    padding: 0 var(--spacing-medium);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.compact-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.compact-section-title {
+    margin: 0 !important;
+    padding-left: 12px !important;
+}
+
+.compact-section-title::before {
+    height: auto !important;
+    top: 2px;
+    bottom: 2px;
+}
+
+.compact-section-title span {
+    font-size: 1.35rem !important;
+}
+
+.compact-section-title span::after {
+    display: none !important;
+}
+
+.compact-search-box {
+    flex: 1;
+    max-width: 440px;
+    min-width: 240px;
+}
+
+.compact-search-wrapper {
+    min-height: 38px !important;
+    padding-left: 10px !important;
+}
+
+.compact-search-wrapper input {
+    padding: 6px 8px !important;
+    font-size: 0.85rem !important;
+}
+
+.compact-search-btn {
+    height: 38px !important;
+    padding: 0 16px !important;
+    font-size: 0.74rem !important;
+}
+
+/* Faixa 3: Filtros compactos em 1 única linha */
+.compact-filters-bar {
+    margin: 0 auto 14px !important;
+    padding: 0 var(--spacing-medium) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.compact-filters-bar .category-pills {
+    gap: 6px;
+}
+
+.compact-filters-bar .category-pill {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+}
+
+.compact-controls-right {
+    gap: 8px !important;
+}
+
+.compact-select {
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    height: 32px !important;
+}
+
+.compact-view-switcher {
+    padding: 2px !important;
+}
+
+.compact-view-switcher .btn-layout-toggle {
+    padding: 4px 8px !important;
+    font-size: 0.74rem !important;
+}
+
+.hero-container {
+    margin: 0 auto 20px !important;
+}
+
+@media (max-width: 768px) {
+    .compact-header-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .compact-search-box {
+        max-width: 100%;
+    }
+}

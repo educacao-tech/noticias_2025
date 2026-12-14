@@ -16,130 +16,104 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 
 <body>
 
-    <!-- Barra Superior de Acessibilidade & PWA -->
-    <aside class="accessibility-bar-container" aria-label="Recursos de Acessibilidade">
+    <!-- Faixa 1: Barra Superior Única Institucional (Marca + Acessibilidade + Tema + Admin) -->
+    <header class="accessibility-bar-container compact-topbar" aria-label="Barra superior institucional">
         <div class="accessibility-bar">
-            <div class="accessibility-controls">
-                <span style="font-weight: 600; font-size: 0.8rem; margin-right: 4px;">Acessibilidade:</span>
-                <button type="button" id="btn-font-decrease" class="access-btn" title="Diminuir tamanho da fonte" onclick="App.accessibility.changeFontSize(-1)">A-</button>
-                <button type="button" id="btn-font-reset" class="access-btn" title="Tamanho normal de fonte" onclick="App.accessibility.resetFontSize()">A</button>
-                <button type="button" id="btn-font-increase" class="access-btn" title="Aumentar tamanho da fonte" onclick="App.accessibility.changeFontSize(1)">A+</button>
-                <button type="button" id="btn-contrast-toggle" class="access-btn" title="Alternar modo de Alto Contraste" onclick="App.accessibility.toggleContrast()">🌓 Alto Contraste</button>
+            <div class="topbar-brand-left">
+                <a href="https://www.batatais.sp.gov.br" target="_blank" rel="noopener noreferrer" class="topbar-brand-link" title="Prefeitura de Batatais">
+                    <span>🏛️</span>
+                    <span>Secretaria Municipal de Educação • Batatais</span>
+                </a>
             </div>
-            <div>
-                <button type="button" id="btn-install-pwa" class="btn-install-pwa hidden" title="Instalar aplicativo no celular ou computador">
-                    📲 Instalar App
-                </button>
-            </div>
-        </div>
-    </aside>
-
-
-    <main>
-        <section class="latest-news" aria-labelledby="latest-news-title" role="region">
-            
-            <!-- Barra Superior com Controles de Tema e Acesso -->
-            <div class="theme-switcher-container">
-                <div class="portal-brand-badge">
-                    <span class="brand-badge-icon">🏛️</span>
-                    <span class="brand-badge-text">Secretaria Municipal de Educação • Batatais</span>
+            <div class="topbar-controls-right">
+                <div class="accessibility-controls" aria-label="Acessibilidade">
+                    <button type="button" id="btn-font-decrease" class="access-btn" title="Diminuir tamanho da fonte" onclick="App.accessibility.changeFontSize(-1)">A-</button>
+                    <button type="button" id="btn-font-reset" class="access-btn" title="Tamanho normal de fonte" onclick="App.accessibility.resetFontSize()">A</button>
+                    <button type="button" id="btn-font-increase" class="access-btn" title="Aumentar tamanho da fonte" onclick="App.accessibility.changeFontSize(1)">A+</button>
+                    <button type="button" id="btn-contrast-toggle" class="access-btn" title="Alternar modo de Alto Contraste" onclick="App.accessibility.toggleContrast()">🌓 Contraste</button>
                 </div>
+                <button type="button" id="btn-install-pwa" class="btn-install-pwa hidden" title="Instalar aplicativo no celular ou computador">
+                    📲 App
+                </button>
                 <div class="top-nav-buttons">
-                    <button id="theme-toggle" class="theme-toggle-button" aria-label="Alternar tema" title="Alternar Modo Escuro/Claro">
-                        <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                    <button id="theme-toggle" class="topbar-icon-btn" aria-label="Alternar tema" title="Alternar Modo Escuro/Claro">
+                        <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
                             <!-- Ícone inserido via JS -->
                         </svg>
                     </button>
-                    <button id="login-button" class="theme-toggle-button" aria-label="Acessar painel administrativo" title="Acessar Painel Administrativo">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                    <button id="login-button" class="topbar-icon-btn" aria-label="Acessar painel administrativo" title="Acessar Painel Administrativo">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                         </svg>
                     </button>
                 </div>
                 <span id="theme-status" class="visually-hidden" aria-live="polite"></span>
             </div>
+        </div>
+    </header>
 
-            <!-- Breadcrumb Oficial (Padrão Prefeitura de Batatais) -->
-            <nav class="portal-breadcrumb-nav" aria-label="Breadcrumb">
-                <ol class="portal-breadcrumb">
-                    <li><a href="https://www.batatais.sp.gov.br" target="_blank" rel="noopener noreferrer">Página Inicial</a></li>
-                    <li class="breadcrumb-sep" aria-hidden="true">&gt;</li>
-                    <li class="breadcrumb-current" aria-current="page">Notícias</li>
-                </ol>
-            </nav>
+    <main>
+        <section class="latest-news" aria-labelledby="latest-news-title" role="region">
 
-            <!-- Cabeçalho Principal do Portal (Padrão Oficial Prefeitura de Batatais) -->
-            <header class="portal-header batatais-section-header">
-                <h1 id="latest-news-title" class="batatais-section-title">
-                    <small>Secretaria Municipal de Educação • Batatais</small>
-                    <span>Notícias</span>
-                </h1>
-                <p class="portal-subtitle">Acompanhe projetos, eventos, conquistas e os comunicados oficiais da nossa rede municipal de ensino.</p>
-            </header>
-
-            <!-- Barra de Busca (Padrão Prefeitura de Batatais) -->
-            <div class="search-container">
-                <label for="search-input" class="visually-hidden">Pesquisar em notícias</label>
-                <div class="search-input-wrapper">
-                    <span class="search-icon-adornment">🔍</span>
-                    <input type="search" id="search-input" placeholder="Pesquisar em notícias..." autocomplete="off">
-                    <button type="button" id="btn-clear-portal-search" class="btn-clear-search-portal hidden" onclick="App.filter.clearSearch()" title="Limpar busca">✕</button>
-                    <kbd class="search-kbd-hint" title="Pressione / ou Ctrl+K para buscar">/</kbd>
-                    <button type="button" class="btn-batatais-search" onclick="document.getElementById('search-input').focus()" title="Pesquisar notícias">
-                        Pesquisar
-                    </button>
+            <!-- Faixa 2: Título NOTÍCIAS + Busca Integrada na Mesma Linha -->
+            <div class="compact-header-bar">
+                <div class="compact-title-group">
+                    <h1 id="latest-news-title" class="batatais-section-title compact-section-title">
+                        <span>Notícias</span>
+                    </h1>
+                    <span id="news-count-badge" class="news-count-badge">Carregando...</span>
                 </div>
-                <!-- Atalhos de Busca Rápida -->
-                <div class="quick-search-tags" aria-label="Assuntos populares">
-                    <span class="quick-search-label">Em alta:</span>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Matrículas')">🎓 Matrículas</button>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Creche')">🧸 Creches</button>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Prêmio')">🏆 Premiações</button>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Alfabetização')">📖 Alfabetização</button>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Alimentação')">🍎 Alimentação</button>
-                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Festival')">🎭 Eventos</button>
+
+                <div class="compact-search-box">
+                    <label for="search-input" class="visually-hidden">Pesquisar em notícias</label>
+                    <div class="search-input-wrapper compact-search-wrapper">
+                        <span class="search-icon-adornment">🔍</span>
+                        <input type="search" id="search-input" placeholder="Pesquisar em notícias..." autocomplete="off">
+                        <button type="button" id="btn-clear-portal-search" class="btn-clear-search-portal hidden" onclick="App.filter.clearSearch()" title="Limpar busca">✕</button>
+                        <kbd class="search-kbd-hint" title="Pressione / ou Ctrl+K para buscar">/</kbd>
+                        <button type="button" class="btn-batatais-search compact-search-btn" onclick="document.getElementById('search-input').focus()" title="Pesquisar notícias">
+                            Pesquisar
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Filtros de Categorias e Ano com Contador -->
-            <div class="filter-pills-container">
+            <!-- Faixa 3: Barra Única de Filtros (Categorias + Ano/Mês + Visualização) -->
+            <div class="filter-pills-container compact-filters-bar">
                 <div class="category-pills" id="category-pills">
                     <!-- Gerado dinamicamente via JS (Todas, Mais Lidas, etc.) -->
                 </div>
-                <div class="filter-controls-right">
-                    <span id="news-count-badge" class="news-count-badge">Carregando notícias...</span>
-                    
-                    <!-- Alternador de Visualização -->
-                    <div class="layout-view-switcher" role="group" aria-label="Estilo de visualização">
-                        <button type="button" class="btn-layout-toggle active" data-cols="official" onclick="App.ui.changeGridColumns('official')" title="Padrão Oficial Prefeitura de Batatais (Horizontal)">
-                            📰 Padrão Oficial
-                        </button>
-                        <button type="button" class="btn-layout-toggle" data-cols="3" onclick="App.ui.changeGridColumns(3)" title="Grade em 3 Colunas">
-                            ☷ 3 Colunas
-                        </button>
-                        <button type="button" class="btn-layout-toggle" data-cols="2" onclick="App.ui.changeGridColumns(2)" title="Grade em 2 Colunas (Fotos Grandes)">
-                            ◫ 2 Colunas
-                        </button>
-                    </div>
-
+                <div class="filter-controls-right compact-controls-right">
                     <div class="year-selector-wrapper">
-                        <select id="year-filter-select" class="year-select" aria-label="Filtrar por ano">
+                        <select id="year-filter-select" class="year-select compact-select" aria-label="Filtrar por ano">
                             <option value="all">📅 Todos os Anos</option>
-                            <option value="2026" selected>Ano 2026</option>
-                            <option value="2025">Ano 2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
                         </select>
                     </div>
 
-                    <!-- #5 Filtro por Mês (Arquivo Cronológico) -->
                     <div class="month-selector-wrapper">
-                        <select id="month-filter-select" class="year-select" aria-label="Filtrar por mês">
+                        <select id="month-filter-select" class="year-select compact-select" aria-label="Filtrar por mês">
                             <option value="all">🗓️ Todos os Meses</option>
                         </select>
+                    </div>
+
+                    <!-- Alternador Compacto de Visualização -->
+                    <div class="layout-view-switcher compact-view-switcher" role="group" aria-label="Estilo de visualização">
+                        <button type="button" class="btn-layout-toggle active" data-cols="official" onclick="App.ui.changeGridColumns('official')" title="Padrão Oficial Prefeitura de Batatais (Horizontal)">
+                            📰 Oficial
+                        </button>
+                        <button type="button" class="btn-layout-toggle" data-cols="3" onclick="App.ui.changeGridColumns(3)" title="Grade em 3 Colunas">
+                            ☷ 3 Col
+                        </button>
+                        <button type="button" class="btn-layout-toggle" data-cols="2" onclick="App.ui.changeGridColumns(2)" title="Grade em 2 Colunas (Fotos Grandes)">
+                            ◫ 2 Col
+                        </button>
                     </div>
                 </div>
             </div>
