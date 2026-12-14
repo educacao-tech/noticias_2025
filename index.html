@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
 </head>
 
 <body>
@@ -244,6 +244,9 @@
                 <div id="reader-gallery-strip" class="reader-gallery-strip"></div>
             </div>
 
+            <!-- Player de Vídeo do YouTube (exibido quando a notícia possui videoUrl) -->
+            <div id="reader-video-container" class="reader-video-container hidden"></div>
+
             <!-- Barra de Ferramentas / Áudio / WhatsApp / Link Oficial -->
             <div class="reader-actions-toolbar">
                 <button type="button" id="reader-speech-btn" class="reader-action-btn speech" onclick="App.reader.toggleSpeech()">
@@ -322,7 +325,7 @@
     <script src="news-data.js"></script>
 
     <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
-    <script src="script.js?v=10"></script></script></script>
+    <script src="script.js?v=11"></script></script></script></script>
 
     <!-- Início do Plugin V-Libras -->
     <div vw class="enabled">

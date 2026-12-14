@@ -439,6 +439,28 @@ const App = {
                 }
             }
 
+            // Player de Vídeo do YouTube (se a notícia tiver videoUrl)
+            const videoBox = document.getElementById('reader-video-container');
+            if (videoBox) {
+                const embedUrl = App.news.getYouTubeEmbedUrl(article.videoUrl);
+                if (embedUrl) {
+                    videoBox.innerHTML = `
+                        <div class="reader-video-header">🎬 Assista ao vídeo da matéria</div>
+                        <div class="reader-video-frame-wrapper">
+                            <iframe src="${embedUrl}"
+                                    title="Vídeo: ${(article.title || '').replace(/"/g, '&quot;')}"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen></iframe>
+                        </div>
+                    `;
+                    videoBox.classList.remove('hidden');
+                } else {
+                    videoBox.innerHTML = '';
+                    videoBox.classList.add('hidden');
+                }
+            }
+
             // Botão oficial externo
             const extBtn = document.getElementById('reader-external-btn');
             if (extBtn) {
@@ -592,6 +614,12 @@ const App = {
             if (!this.modal) return;
             this.modal.classList.remove('active');
             document.body.style.overflow = '';
+            // Para o vídeo do YouTube imediatamente ao fechar o leitor
+            const videoBox = document.getElementById('reader-video-container');
+            if (videoBox) {
+                videoBox.innerHTML = '';
+                videoBox.classList.add('hidden');
+            }
             if (window.speechSynthesis && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
             }
@@ -1116,6 +1144,8 @@ const App = {
             const badgeLabel = article.featured ? '⭐ Destaque Especial' : '🎠 Últimas Notícias';
             const isRecent = this.isRecentNews(article.date);
             const newBadgeHtml = isRecent ? '<span class="badge-new-news" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : '';
+            const hasVideo = Boolean(this.getYouTubeEmbedUrl(article.videoUrl));
+            const videoBadgeHtml = hasVideo ? '<span class="badge-video-news" title="Esta matéria contém vídeo do YouTube">▶️ Vídeo</span>' : '';
 
             return `
                 <div class="hero-carousel-slide ${isActive ? 'active' : ''}" data-slide-index="${index}" aria-hidden="${!isActive}">
@@ -1133,6 +1163,7 @@ const App = {
                         <div class="hero-content">
                             <div class="hero-badge-row">
                                 ${newBadgeHtml}
+                                ${videoBadgeHtml}
                                 <span class="badge-hero ${article.featured ? '' : 'badge-carousel-auto'}">${badgeLabel}</span>
                                 <span class="reading-time">⏱️ ${readingTime}</span>
                                 <span class="badge-views">👁️ ${article.views || 0} acessos</span>
@@ -1231,6 +1262,8 @@ const App = {
             const shortDate = this.formatShortDate(article.date, article.displayDate);
             const isRecent = this.isRecentNews(article.date);
             const newBadgeHtml = isRecent ? '<span class="badge-new-news" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : '';
+            const hasVideo = Boolean(this.getYouTubeEmbedUrl(article.videoUrl));
+            const videoBadgeHtml = hasVideo ? '<span class="badge-video-news" title="Esta matéria contém vídeo do YouTube">▶️ Vídeo</span>' : '';
 
             return `
                 <article class="news-card">
@@ -1241,6 +1274,7 @@ const App = {
                                  loading="lazy"
                                  onerror="this.onerror=null; this.src='${fallbackImg}'">
                             ${isRecent ? '<span class="badge-new-news badge-new-overlay" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : ''}
+                            ${hasVideo ? '<span class="badge-video-news badge-video-overlay" title="Contém vídeo do YouTube">▶️ Vídeo</span>' : ''}
                             <span class="badge-category-overlay">📂 ${catName}</span>
                             ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                         </div>
@@ -1250,6 +1284,7 @@ const App = {
                         <div class="official-card-header">
                             <div class="official-card-badges">
                                 ${newBadgeHtml}
+                                ${videoBadgeHtml}
                                 <span class="card-category-pill ${catClass}">${catName}</span>
                             </div>
                             <span class="official-card-date">${shortDate}</span>
@@ -1320,6 +1355,12 @@ const App = {
             if (c.includes('aliment') || c.includes('merend')) return 'cat-alimentacao';
             if (c.includes('event')) return 'cat-eventos';
             return 'cat-geral';
+        },
+
+        getYouTubeEmbedUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const match = url.trim().match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? `https://www.youtube.com/embed/${match[1]}?rel=0` : '';
         },
 
         isRecentNews(dateStr, maxDays = 7) {

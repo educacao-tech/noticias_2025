@@ -3700,3 +3700,72 @@ html body:has(.lightbox-overlay.active) div[vw].enabled {
         color: #111111 !important;
     }
 }
+
+/* ==========================================================================
+   🎬 SUPORTE A VÍDEOS DO YOUTUBE (Selo nos Cards + Player Embutido no Leitor)
+   ========================================================================== */
+.badge-video-news {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #e62117, #b71c1c);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 9px;
+    min-height: 24px;
+    border-radius: 3px;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(230, 33, 23, 0.35);
+}
+
+.badge-video-overlay {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 4;
+    border-radius: 14px;
+    pointer-events: none;
+}
+
+.news-preview-container.view-official .badge-video-overlay {
+    display: none;
+}
+
+.reader-video-container {
+    margin: 20px 0 24px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background: #0d1117;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.reader-video-header {
+    background: #383d7f;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 9px 16px;
+}
+
+.reader-video-frame-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+}
+
+.reader-video-frame-wrapper iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}

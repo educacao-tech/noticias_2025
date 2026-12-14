@@ -1074,6 +1074,12 @@ const Admin = {
                 </a>
             ` : '';
 
+            const videoBadge = item.videoUrl ? `
+                <span style="font-size: 0.75rem; background: rgba(230, 33, 23, 0.14); color: #c0392b; padding: 2px 8px; border-radius: 12px; font-weight: 700;">
+                    🎬 Vídeo
+                </span>
+            ` : '';
+
             const featuredBadge = item.featured ? `
                 <span style="font-size: 0.75rem; background: #f1c40f; color: #000; padding: 2px 8px; border-radius: 12px; font-weight: 700;">
                     ⭐ Destaque 1º
@@ -1143,6 +1149,7 @@ const Admin = {
                             ${reactionBadge}
                             ${scheduledBadge}
                             ${galleryBadge}
+                            ${videoBadge}
                             ${instagramBadge}
                     </div>
                     <h3 class="admin-card-title">${item.title}</h3>
@@ -1342,6 +1349,7 @@ const Admin = {
         document.getElementById('description').value = article.description || '';
         document.getElementById('readMoreText').value = article.readMoreText || 'Leia Mais';
         document.getElementById('instagramLink').value = article.instagramLink || '';
+        const dupVideo = document.getElementById('videoUrl'); if (dupVideo) dupVideo.value = article.videoUrl || '';
         document.getElementById('altText').value = article.altText || '';
 
         const imgPreview = document.getElementById('image-preview');
@@ -1380,6 +1388,7 @@ const Admin = {
         document.getElementById('description').value = article.description || '';
         document.getElementById('readMoreText').value = article.readMoreText || 'Leia Mais';
         document.getElementById('instagramLink').value = article.instagramLink || '';
+        const dupVideo = document.getElementById('videoUrl'); if (dupVideo) dupVideo.value = article.videoUrl || '';
         document.getElementById('altText').value = article.altText || '';
 
         document.getElementById('edit-mode').value = 'true';
@@ -1485,6 +1494,7 @@ const Admin = {
             description: descVal,
             readMoreText: document.getElementById('readMoreText')?.value || '',
             instagramLink: document.getElementById('instagramLink')?.value || '',
+            videoUrl: document.getElementById('videoUrl')?.value || '',
             altText: document.getElementById('altText')?.value || '',
             publishAt: document.getElementById('publishAt')?.value || '',
             gallery: Array.isArray(this.currentGallery) ? this.currentGallery : [],
@@ -1540,6 +1550,7 @@ const Admin = {
             if (draft.description !== undefined) document.getElementById('description').value = draft.description;
             if (draft.readMoreText !== undefined) document.getElementById('readMoreText').value = draft.readMoreText;
             if (draft.instagramLink !== undefined) document.getElementById('instagramLink').value = draft.instagramLink;
+            if (draft.videoUrl !== undefined && document.getElementById('videoUrl')) document.getElementById('videoUrl').value = draft.videoUrl;
             if (draft.altText !== undefined) document.getElementById('altText').value = draft.altText;
             if (document.getElementById('publishAt') && draft.publishAt) document.getElementById('publishAt').value = draft.publishAt;
 
@@ -1608,6 +1619,30 @@ const Admin = {
         this.updateLivePreview();
     },
 
+    extractYouTubeId(url) {
+        if (!url || typeof url !== 'string') return null;
+        const match = url.trim().match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : null;
+    },
+
+    handleVideoUrlInput(val) {
+        const ytId = this.extractYouTubeId(val);
+        if (!ytId) return;
+        const imgInput = document.getElementById('imageUrl');
+        if (imgInput && !imgInput.value.trim()) {
+            const thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+            imgInput.value = thumb;
+            const imgPreview = document.getElementById('image-preview');
+            if (imgPreview) {
+                imgPreview.src = thumb;
+                imgPreview.classList.add('visible');
+            }
+            this.renderGalleryPreviews();
+            this.updateLivePreview();
+            this.showToast('🎬 Miniatura do vídeo do YouTube preenchida automaticamente como capa!', 'info', 2800);
+        }
+    },
+
     confirmClearForm() {
         if (confirm('Tem certeza que deseja limpar todos os campos deste formulário?')) {
             this.resetForm();
@@ -1631,6 +1666,14 @@ const Admin = {
             coverVal = this.currentGallery[0];
             document.getElementById('imageUrl').value = coverVal;
         }
+        const videoVal = (document.getElementById('videoUrl')?.value || '').trim();
+        if (!coverVal && videoVal) {
+            const ytId = this.extractYouTubeId(videoVal);
+            if (ytId) {
+                coverVal = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+                document.getElementById('imageUrl').value = coverVal;
+            }
+        }
 
         const article = {
             id: document.getElementById('news-id').value,
@@ -1646,6 +1689,7 @@ const Admin = {
             description: document.getElementById('description').value.trim(),
             readMoreText: document.getElementById('readMoreText').value.trim() || 'Leia Mais',
             instagramLink: document.getElementById('instagramLink').value.trim(),
+            videoUrl: videoVal,
             altText: document.getElementById('altText').value.trim(),
             gallery: this.currentGallery || [],
             publishAt: document.getElementById('publishAt')?.value ? new Date(document.getElementById('publishAt').value).toISOString() : null,

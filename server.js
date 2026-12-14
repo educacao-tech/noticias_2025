@@ -467,6 +467,13 @@ app.post('/api/news/react', async (req, res) => {
     }
 });
 
+// Extrai ID de vídeo do YouTube (suporta watch?v=, youtu.be/, shorts/, embed/, live/)
+function extractYouTubeId(url) {
+    if (!url || typeof url !== 'string') return null;
+    const match = url.trim().match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return match ? match[1] : null;
+}
+
 app.post('/api/news', authenticateToken, async (req, res) => {
     try {
         const newArticle = req.body;
@@ -474,6 +481,12 @@ app.post('/api/news', authenticateToken, async (req, res) => {
         // Se a capa estiver vazia mas houver galeria, usa a 1ª foto da galeria como capa
         if (!newArticle.imageUrl && Array.isArray(newArticle.gallery) && newArticle.gallery.length > 0) {
             newArticle.imageUrl = newArticle.gallery[0];
+        }
+
+        // Se a capa ainda estiver vazia e houver vídeo do YouTube, usa a miniatura do vídeo
+        if (!newArticle.imageUrl && newArticle.videoUrl) {
+            const ytId = extractYouTubeId(newArticle.videoUrl);
+            if (ytId) newArticle.imageUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
         }
 
         // Link da matéria é opcional (se vazio, assume '#' para abrir galeria no portal)
@@ -510,6 +523,7 @@ app.post('/api/news', authenticateToken, async (req, res) => {
             description: newArticle.description.trim(),
             readMoreText: newArticle.readMoreText ? newArticle.readMoreText.trim() : 'Leia Mais',
             instagramLink: newArticle.instagramLink ? newArticle.instagramLink.trim() : '',
+            videoUrl: newArticle.videoUrl ? newArticle.videoUrl.trim() : '',
             altText: newArticle.altText ? newArticle.altText.trim() : '',
             category: newArticle.category ? newArticle.category.trim() : 'Educação Básica',
             featured: Boolean(newArticle.featured),
@@ -544,6 +558,10 @@ app.put('/api/news', authenticateToken, async (req, res) => {
         if (!updatedArticle.imageUrl && Array.isArray(updatedArticle.gallery) && updatedArticle.gallery.length > 0) {
             updatedArticle.imageUrl = updatedArticle.gallery[0];
         }
+        if (!updatedArticle.imageUrl && updatedArticle.videoUrl) {
+            const ytId = extractYouTubeId(updatedArticle.videoUrl);
+            if (ytId) updatedArticle.imageUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        }
 
         updatedArticle.link = (updatedArticle.link && updatedArticle.link.trim()) ? updatedArticle.link.trim() : '#';
 
@@ -568,6 +586,7 @@ app.put('/api/news', authenticateToken, async (req, res) => {
             published: updatedArticle.published !== false,
             featured: Boolean(updatedArticle.featured),
             inCarousel: updatedArticle.inCarousel !== undefined ? Boolean(updatedArticle.inCarousel) : (news[index].inCarousel !== false),
+            videoUrl: updatedArticle.videoUrl !== undefined ? String(updatedArticle.videoUrl || '').trim() : (news[index].videoUrl || ''),
             views: updatedArticle.views !== undefined ? updatedArticle.views : (news[index].views || 0),
             gallery: Array.isArray(updatedArticle.gallery) ? updatedArticle.gallery : (news[index].gallery || []),
             publishAt: updatedArticle.publishAt !== undefined ? updatedArticle.publishAt : (news[index].publishAt || null),

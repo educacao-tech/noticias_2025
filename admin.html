@@ -454,6 +454,14 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="videoUrl">🎬 Vídeo do YouTube (Opcional)</label>
+                        <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..." oninput="Admin.handleVideoUrlInput(this.value)">
+                        <small style="color: var(--light-text-color); font-size: 0.78rem;">
+                            Quando preenchido, a notícia exibe o selo <strong>▶️ Vídeo</strong> no portal e abre o player do YouTube direto na matéria. Se a capa estiver vazia, a miniatura do vídeo é usada automaticamente.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
                         <label for="altText">Texto Alternativo para Acessibilidade (Alt Text)</label>
                         <input type="text" id="altText" placeholder="Descrição da imagem para leitores de tela...">
                     </div>
