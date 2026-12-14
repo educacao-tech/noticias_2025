@@ -877,6 +877,7 @@ const App = {
         itemsPerPage: 6, // 6 notícias por página (2 linhas completas no layout padrão de 3 colunas)
         currentCategory: 'all',
         currentYear: 'all',
+        currentMonth: 'all',
         searchTerm: '',
 
         async init() {
@@ -925,6 +926,7 @@ const App = {
                 this.processData(newsData);
                 this.setupCategoryPills();
                 this.setupYearFilter();
+                this.setupMonthFilter();
                 this.applyFiltersAndRender();
 
                 // #3 Link Direto: abre automaticamente a notícia se ?noticia=ID estiver na URL
@@ -986,11 +988,60 @@ const App = {
         setupYearFilter() {
             const select = document.getElementById('year-filter-select');
             if (!select) return;
+            // Sincroniza o ano inicial com a opção selecionada no HTML
+            this.currentYear = select.value || 'all';
             select.addEventListener('change', (e) => {
                 this.currentYear = e.target.value;
+                this.currentMonth = 'all';
+                this.populateMonthFilter();
                 this.currentPage = 1;
                 this.applyFiltersAndRender();
             });
+        },
+
+        setupMonthFilter() {
+            const select = document.getElementById('month-filter-select');
+            if (!select) return;
+            this.populateMonthFilter();
+            select.addEventListener('change', (e) => {
+                this.currentMonth = e.target.value;
+                this.currentPage = 1;
+                this.applyFiltersAndRender();
+            });
+        },
+
+        populateMonthFilter() {
+            const select = document.getElementById('month-filter-select');
+            if (!select) return;
+
+            const monthNames = {
+                '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
+                '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
+                '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
+            };
+
+            const baseList = this.currentYear === 'all'
+                ? this.allNews
+                : this.allNews.filter(item => (item.date || '').startsWith(this.currentYear));
+
+            const counts = {};
+            baseList.forEach(item => {
+                const m = (item.date || '').match(/^\d{4}-(\d{2})-/);
+                if (m && monthNames[m[1]]) {
+                    counts[m[1]] = (counts[m[1]] || 0) + 1;
+                }
+            });
+
+            // Ordena do mês mais recente para o mais antigo (12 -> 01), mostrando apenas meses com notícias
+            const availableMonths = Object.keys(counts).sort((a, b) => Number(b) - Number(a));
+            if (this.currentMonth !== 'all' && !counts[this.currentMonth]) {
+                this.currentMonth = 'all';
+            }
+
+            select.innerHTML = `<option value="all">🗓️ Todos os Meses</option>` +
+                availableMonths.map(mm =>
+                    `<option value="${mm}" ${this.currentMonth === mm ? 'selected' : ''}>${monthNames[mm]} (${counts[mm]})</option>`
+                ).join('');
         },
 
         setCategory(category, btnElement) {
@@ -1007,6 +1058,11 @@ const App = {
             // Filtro de ano
             if (this.currentYear !== 'all') {
                 list = list.filter(item => (item.date || '').startsWith(this.currentYear));
+            }
+
+            // #5 Filtro de mês (Arquivo Cronológico)
+            if (this.currentMonth !== 'all') {
+                list = list.filter(item => (item.date || '').slice(5, 7) === this.currentMonth);
             }
 
             // Filtro de categoria e ordenação especial Mais Lidas
@@ -1053,8 +1109,8 @@ const App = {
 
             let gridItems = [...this.filteredNews];
 
-            // Renderizar Carrossel Automático de Destaques na página 1 e sem busca específica
-            if (this.currentPage === 1 && !this.searchTerm && this.currentCategory === 'all') {
+            // Renderizar Carrossel Automático de Destaques na página 1 e sem busca/filtro específico
+            if (this.currentPage === 1 && !this.searchTerm && this.currentCategory === 'all' && this.currentMonth === 'all') {
                 const carouselItems = App.carousel.selectItems(gridItems);
                 if (carouselItems.length > 0) {
                     App.carousel.render(this.heroContainer, carouselItems);
