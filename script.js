@@ -358,6 +358,21 @@ const App = {
                     this.close();
                 }
             });
+
+            // Atualiza barra de progresso de leitura conforme o usuário rola o modal
+            this.modal.addEventListener('scroll', () => this.updateReadingProgress());
+        },
+
+        updateReadingProgress() {
+            const bar = document.getElementById('reader-progress-bar');
+            if (!bar || !this.modal) return;
+            const scrollable = this.modal.scrollHeight - this.modal.clientHeight;
+            const pct = scrollable > 0 ? Math.min(100, Math.round((this.modal.scrollTop / scrollable) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+        },
+
+        printArticle() {
+            window.print();
         },
 
         open(articleId) {
@@ -469,6 +484,7 @@ const App = {
                 this.modal.scrollTop = 0;
                 const card = this.modal.querySelector('.reader-modal-card');
                 if (card) card.scrollTop = 0;
+                this.updateReadingProgress();
             }
             document.body.style.overflow = 'hidden';
         },
@@ -1500,6 +1516,16 @@ const App = {
             }
             if (this.clearBtn) {
                 this.clearBtn.classList.add('hidden');
+            }
+        },
+
+        quickSearch(term) {
+            if (!this.searchInput) return;
+            this.searchInput.value = term;
+            this.searchInput.dispatchEvent(new Event('input'));
+            const grid = document.querySelector('.news-preview-container');
+            if (grid) {
+                grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         },
 

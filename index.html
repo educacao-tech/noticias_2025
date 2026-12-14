@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
@@ -94,6 +94,16 @@
                         Pesquisar
                     </button>
                 </div>
+                <!-- Atalhos de Busca Rápida -->
+                <div class="quick-search-tags" aria-label="Assuntos populares">
+                    <span class="quick-search-label">Em alta:</span>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Matrículas')">🎓 Matrículas</button>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Creche')">🧸 Creches</button>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Prêmio')">🏆 Premiações</button>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Alfabetização')">📖 Alfabetização</button>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Alimentação')">🍎 Alimentação</button>
+                    <button type="button" class="quick-tag-btn" onclick="App.filter.quickSearch('Festival')">🎭 Eventos</button>
+                </div>
             </div>
 
             <!-- Filtros de Categorias e Ano com Contador -->
@@ -132,9 +142,14 @@
                 <!-- Inserido dinamicamente via JS (App.carousel) -->
             </div>
 
-            <!-- Grade com 4 Colunas de Notícias -->
+            <!-- Grade de Notícias -->
             <div class="news-preview-container">
-                <div class="spinner"></div> <!-- Indicador de carregamento -->
+                <div class="spinner skeleton-loading-grid" aria-label="Carregando notícias...">
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
+                </div>
                 <p class="no-results-message hidden">Nenhuma notícia encontrada com os filtros selecionados.</p>
                 <!-- As notícias serão inseridas aqui pelo JavaScript -->
             </div>
@@ -201,7 +216,14 @@
 
     <!-- ================= Modal Leitor de Notícia Completa ================= -->
     <div id="reader-modal" class="reader-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+        <div class="reader-reading-progress-track" aria-hidden="true">
+            <div id="reader-progress-bar" class="reader-reading-progress-bar"></div>
+        </div>
         <div class="reader-modal-card">
+            <div class="reader-print-header" aria-hidden="true">
+                <strong>🏛️ Secretaria Municipal de Educação • Prefeitura de Batatais/SP</strong>
+                <span>Portal Oficial de Notícias e Comunicados</span>
+            </div>
             <button type="button" class="reader-close-btn" onclick="App.reader.close()" title="Fechar Leitura (ESC)">✕</button>
             
             <div class="reader-meta-bar">
@@ -232,6 +254,9 @@
                 </a>
                 <button type="button" class="reader-action-btn copy" onclick="App.reader.copyCurrentLink()">
                     <span class="btn-icon">📋</span> Copiar Link
+                </button>
+                <button type="button" class="reader-action-btn print" onclick="App.reader.printArticle()" title="Imprimir ou salvar esta matéria em PDF">
+                    <span class="btn-icon">🖨️</span> Imprimir / PDF
                 </button>
                 <a id="reader-external-btn" href="#" target="_blank" rel="noopener noreferrer" class="reader-action-btn external hidden">
                     <span class="btn-icon">🌐</span> Site Oficial da Prefeitura ↗
@@ -297,7 +322,7 @@
     <script src="news-data.js"></script>
 
     <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
-    <script src="script.js?v=9"></script></script>
+    <script src="script.js?v=10"></script></script></script>
 
     <!-- Início do Plugin V-Libras -->
     <div vw class="enabled">
