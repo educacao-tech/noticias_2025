@@ -3072,11 +3072,15 @@ html[data-theme="dark"] .batatais-section-title span::after {
 
 .btn-card-read {
     background: #383d7f;
-    border-radius: 4px;
+    color: #ffffff !important;
+    border-color: #383d7f;
+    border-radius: 5px;
 }
 
 .btn-card-read:hover {
     background: #272b5e;
+    color: #ffffff !important;
+    border-color: #272b5e;
 }
 
 .pagination-btn.active {
