@@ -3944,3 +3944,222 @@ html body:has(.lightbox-overlay.active) div[vw].enabled {
         max-width: 100%;
     }
 }
+
+/* ==========================================================================
+   REFINAMENTOS VISUAIS EDITORIAIS (5 Polimentos)
+   1. Barra do Leitor em 1 linha + Tipografia Editorial
+   2. Separador "| MAIS NOTÍCIAS"
+   3. Simetria e minimalismo nos Cards
+   4. Polimento completo do Modo Escuro
+   5. Paginação Editorial Limpa
+   ========================================================================== */
+
+/* 1. Barra de Ações do Leitor em 1 única linha + Tipografia confortável */
+.reader-actions-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    padding: 10px 14px;
+    background: rgba(var(--text-color-rgb), 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin: 14px 0 20px;
+}
+
+.reader-action-btn {
+    padding: 7px 12px !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap;
+    border-radius: 7px !important;
+}
+
+.reader-action-btn.external {
+    margin-left: auto;
+    background: #383d7f !important;
+    color: #ffffff !important;
+    border-color: #383d7f !important;
+}
+
+.reader-action-btn.external:hover {
+    background: #272b5e !important;
+    color: #ffffff !important;
+}
+
+.reader-body {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--text-color);
+    letter-spacing: 0.005em;
+}
+
+.reader-body p {
+    margin-bottom: 1.05em;
+}
+
+.reader-body p:first-of-type {
+    font-size: 1.07rem;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+@media (max-width: 720px) {
+    .reader-actions-toolbar {
+        flex-wrap: wrap;
+    }
+    .reader-action-btn.external {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* 2. Separador Editorial "| MAIS NOTÍCIAS" entre Carrossel e Lista */
+.more-news-divider {
+    max-width: 1320px;
+    margin: 6px auto 16px;
+    padding: 0 var(--spacing-medium);
+}
+
+.more-news-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding-left: 12px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-color);
+}
+
+.more-news-heading::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1px;
+    bottom: 1px;
+    width: 4px;
+    background: var(--accent-red);
+    border-radius: 2px;
+}
+
+.more-news-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-color), transparent);
+}
+
+/* 3. Simetria e Minimalismo nos Cards */
+.news-preview-container.view-official .news-content {
+    min-height: 175px;
+}
+
+.news-preview-container.view-official .card-actions-row {
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.news-preview-container.view-official .card-tools-bar {
+    opacity: 0.65;
+    transition: opacity 0.2s ease;
+    border-top-style: solid;
+    border-top-color: rgba(var(--text-color-rgb), 0.06);
+}
+
+.news-preview-container.view-official .news-card:hover .card-tools-bar {
+    opacity: 1;
+}
+
+.news-preview-container {
+    transition: opacity 0.25s ease;
+}
+
+/* 4. Polimento do Modo Escuro */
+html[data-theme="dark"] .search-input-wrapper {
+    background: #1a1f30 !important;
+    border-color: #343d59 !important;
+}
+
+html[data-theme="dark"] .year-select,
+html[data-theme="dark"] .layout-view-switcher {
+    background: #1a1f30;
+    border-color: #343d59;
+    color: #e6e9f2;
+}
+
+html[data-theme="dark"] .hero-carousel-controls {
+    background: rgba(255, 255, 255, 0.03);
+    border-top-color: #2c334a;
+}
+
+html[data-theme="dark"] .btn-card-external {
+    color: #a9b8ff;
+    border-color: rgba(143, 164, 255, 0.35);
+}
+
+html[data-theme="dark"] .btn-card-external:hover {
+    background: rgba(143, 164, 255, 0.14);
+}
+
+html[data-theme="dark"] .cat-eventos {
+    background-color: #d4b94a;
+    color: #1a1a1a;
+}
+
+html[data-theme="dark"] .cat-geral {
+    background-color: #4b5563;
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] .reader-actions-toolbar {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: #2c334a;
+}
+
+/* 5. Paginação Editorial Limpa */
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 26px auto 12px;
+    padding: 16px var(--spacing-medium) 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.pagination-number {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg-color);
+    color: var(--text-color);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pagination-number:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.pagination-number.active {
+    background: #383d7f;
+    border-color: #383d7f;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(56, 61, 127, 0.28);
+}
+
+.pagination-page-info {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted-date-color);
+    margin-left: 6px;
+}

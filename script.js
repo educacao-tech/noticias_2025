@@ -1110,17 +1110,21 @@ const App = {
             let gridItems = [...this.filteredNews];
 
             // Renderizar Carrossel Automático de Destaques na página 1 e sem busca/filtro específico
+            const moreDivider = document.getElementById('more-news-divider');
             if (this.currentPage === 1 && !this.searchTerm && this.currentCategory === 'all' && this.currentMonth === 'all') {
                 const carouselItems = App.carousel.selectItems(gridItems);
                 if (carouselItems.length > 0) {
                     App.carousel.render(this.heroContainer, carouselItems);
+                    if (moreDivider) moreDivider.classList.toggle('hidden', gridItems.length === 0);
                 } else {
                     App.carousel.stop();
                     if (this.heroContainer) this.heroContainer.classList.add('hidden');
+                    if (moreDivider) moreDivider.classList.add('hidden');
                 }
             } else {
                 App.carousel.stop();
                 if (this.heroContainer) this.heroContainer.classList.add('hidden');
+                if (moreDivider) moreDivider.classList.add('hidden');
             }
 
             // Paginação da Grade (4 Colunas)
@@ -1500,6 +1504,7 @@ const App = {
                 <button class="pagination-btn" ${this.currentPage === totalPages ? 'disabled' : ''} onclick="App.news.changePage(${this.currentPage + 1})">
                     Próxima ▶
                 </button>
+                <span class="pagination-page-info">Página ${this.currentPage} de ${totalPages}</span>
             `;
 
             this.paginationContainer.innerHTML = html;
