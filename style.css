@@ -2303,7 +2303,7 @@ body.high-contrast .card-gallery-strip {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 30px 16px;
+    padding: 14px 16px 24px;
     overflow-y: auto;
     opacity: 0;
     visibility: hidden;
@@ -2318,16 +2318,16 @@ body.high-contrast .card-gallery-strip {
 .reader-modal-card {
     background: var(--card-bg-color);
     color: var(--text-color);
-    border-radius: 18px;
-    max-width: 860px;
+    border-radius: 14px;
+    max-width: 900px;
     width: 100%;
-    padding: 36px 40px;
+    padding: 26px 32px;
     position: relative;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
     border: 1px solid var(--border-color);
-    transform: translateY(25px);
-    transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
-    margin: auto 0;
+    transform: translateY(16px);
+    transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    margin: 0 auto;
 }
 
 .reader-modal-overlay.active .reader-modal-card {
