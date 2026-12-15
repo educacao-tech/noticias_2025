@@ -4163,3 +4163,110 @@ html[data-theme="dark"] .reader-actions-toolbar {
     color: var(--muted-date-color);
     margin-left: 6px;
 }
+
+/* ==========================================================================
+   TOQUES FINAIS DE REFINAMENTO VISUAL
+   1. Altura estável no Carrossel (sem "pular" a página)
+   2. Categorias deslizáveis em 1 linha no celular
+   3. Realce suave <mark> e Estado Vazio com botão Limpar Filtros
+   ========================================================================== */
+
+/* 1. Altura padronizada no Carrossel Desktop */
+@media (min-width: 901px) {
+    .hero-carousel .hero-card {
+        min-height: 410px;
+    }
+    .hero-carousel .hero-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .hero-carousel .hero-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* 2. Barra de Categorias deslizável no Mobile (estilo app) */
+@media (max-width: 768px) {
+    .compact-filters-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .compact-filters-bar .category-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        width: 100%;
+    }
+    .compact-filters-bar .category-pills::-webkit-scrollbar {
+        display: none;
+    }
+    .compact-filters-bar .category-pill {
+        flex-shrink: 0;
+    }
+    .topbar-brand-link span:last-child {
+        font-size: 0.78rem;
+    }
+}
+
+/* 3. Realce suave <mark> nas buscas */
+mark {
+    background: #fef08a;
+    color: #1e293b;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+html[data-theme="dark"] mark {
+    background: #854d0e;
+    color: #fef9c3;
+}
+
+/* 4. Estado vazio elegante com botão Limpar Filtros */
+.no-results-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--card-bg-color);
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+    margin: 10px 0;
+}
+
+.no-results-icon {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+
+.no-results-text {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--light-text-color);
+    margin: 0 0 14px 0;
+}
+
+.btn-reset-filters {
+    background: #383d7f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-reset-filters:hover {
+    background: #272b5e;
+    transform: translateY(-1px);
+}

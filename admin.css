@@ -1154,3 +1154,45 @@
     transition: width 0.3s ease;
 }
 
+/* ========================================================
+   Identidade Institucional Prefeitura de Batatais no Admin (#383d7f / #913032)
+   ======================================================== */
+.admin-topbar {
+    border-top: 4px solid #913032 !important;
+    border-bottom: 1px solid rgba(56, 61, 127, 0.16) !important;
+}
+
+.admin-brand-title {
+    color: #383d7f !important;
+}
+
+html[data-theme="dark"] .admin-brand-title {
+    color: #9fb2ff !important;
+}
+
+.btn-primary-action {
+    background: #383d7f !important;
+    border-color: #383d7f !important;
+}
+
+.btn-primary-action:hover {
+    background: #272b5e !important;
+    border-color: #272b5e !important;
+}
+
+.admin-badge-user {
+    background: rgba(56, 61, 127, 0.1) !important;
+    color: #383d7f !important;
+    border: 1px solid rgba(56, 61, 127, 0.22) !important;
+}
+
+html[data-theme="dark"] .admin-badge-user {
+    background: rgba(143, 164, 255, 0.14) !important;
+    color: #c7d4ff !important;
+}
+
+.admin-toolbar-title {
+    border-left: 4px solid #913032;
+    padding-left: 10px;
+}
+

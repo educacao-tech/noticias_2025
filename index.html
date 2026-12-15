@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
 </head>
 
 <body>
@@ -136,7 +136,13 @@
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
                     <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-lines"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div><div class="sk-line w-30"></div></div></div>
                 </div>
-                <p class="no-results-message hidden">Nenhuma notícia encontrada com os filtros selecionados.</p>
+                <div class="no-results-message hidden">
+                    <div class="no-results-icon">🔍</div>
+                    <p class="no-results-text">Nenhuma notícia encontrada com os filtros selecionados.</p>
+                    <button type="button" class="btn-reset-filters" onclick="App.news.resetAllFilters()">
+                        🔄 Limpar Filtros
+                    </button>
+                </div>
                 <!-- As notícias serão inseridas aqui pelo JavaScript -->
             </div>
 
@@ -311,7 +317,7 @@
     <script src="news-data.js"></script>
 
     <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
-    <script src="script.js?v=16"></script></script></script></script></script></script>
+    <script src="script.js?v=17"></script></script></script></script></script></script></script>
 
     <!-- Início do Plugin V-Libras -->
     <div vw class="enabled">

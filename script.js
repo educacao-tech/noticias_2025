@@ -1052,6 +1052,32 @@ const App = {
             this.applyFiltersAndRender();
         },
 
+        resetAllFilters() {
+            this.currentCategory = 'all';
+            this.currentYear = 'all';
+            this.currentMonth = 'all';
+            this.searchTerm = '';
+            this.currentPage = 1;
+
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            const clearBtn = document.getElementById('btn-clear-portal-search');
+            if (clearBtn) clearBtn.classList.add('hidden');
+
+            const yearSelect = document.getElementById('year-filter-select');
+            if (yearSelect) yearSelect.value = 'all';
+
+            this.populateMonthFilter();
+            const monthSelect = document.getElementById('month-filter-select');
+            if (monthSelect) monthSelect.value = 'all';
+
+            document.querySelectorAll('.category-pill').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === 0);
+            });
+
+            this.applyFiltersAndRender();
+        },
+
         applyFiltersAndRender() {
             let list = [...this.allNews];
 
