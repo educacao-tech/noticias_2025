@@ -14,35 +14,42 @@
         <!-- ================= Seção de Login ================= -->
         <div id="login-section" class="login-wrapper">
             <div class="login-card">
-                <div class="login-header">
+                <div class="login-institutional-banner">
+                    <div class="login-badge-institution">🏛️ Secretaria Municipal de Educação • Batatais</div>
                     <div class="login-icon">📰</div>
                     <h2>Painel Administrativo</h2>
                     <p>Gerenciador de Notícias e Comunicação</p>
                 </div>
 
-                <form onsubmit="Admin.login(event)">
-                    <div class="form-group">
-                        <label for="username">Usuário</label>
-                        <input type="text" id="username" placeholder="Digite seu usuário..." required autocomplete="username">
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Senha</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" id="password" placeholder="Digite sua senha..." required autocomplete="current-password">
-                            <span class="toggle-password-visibility" data-target="password" title="Mostrar/Esconder senha">👁️</span>
+                <div class="login-form-body">
+                    <form onsubmit="Admin.login(event)">
+                        <div class="form-group">
+                            <label for="username">Usuário</label>
+                            <input type="text" id="username" placeholder="Digite seu usuário..." required autocomplete="username">
                         </div>
-                    </div>
-                    <button type="submit" class="btn-save" id="btn-login" style="width: 100%; margin-top: 10px;">
-                        Entrar no Painel
-                    </button>
-                </form>
+                        <div class="form-group">
+                            <label for="password">Senha</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="password" placeholder="Digite sua senha..." required autocomplete="current-password">
+                                <span class="toggle-password-visibility" data-target="password" title="Mostrar/Esconder senha">👁️</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-save btn-login-primary" id="btn-login" style="width: 100%; margin-top: 8px;">
+                            🔐 Entrar no Painel
+                        </button>
+                    </form>
 
-                <div class="login-demo-box">
-                    <div>
-                        <strong>Acesso Rápido:</strong><br>
-                        <code>admin</code> / <code>123</code>
+                    <div class="login-demo-box">
+                        <div>
+                            <strong>Acesso Rápido:</strong><br>
+                            <code>admin</code> / <code>123</code>
+                        </div>
+                        <button type="button" class="btn-demo-fill" onclick="Admin.fillDemoCredentials()">Preencher</button>
                     </div>
-                    <button type="button" class="btn-demo-fill" onclick="Admin.fillDemoCredentials()">Preencher</button>
+
+                    <div class="login-back-portal">
+                        <a href="index.html">← Voltar ao Portal de Notícias</a>
+                    </div>
                 </div>
             </div>
         </div>
