@@ -908,6 +908,47 @@ const App = {
         currentMonth: 'all',
         searchTerm: '',
 
+        CACHE_KEY: 'sme_portal_news_cache_v1',
+        filtersBound: false,
+
+        loadEmbeddedFallback() {
+            return new Promise((resolve) => {
+                if (window.EMBEDDED_NEWS && Array.isArray(window.EMBEDDED_NEWS) && window.EMBEDDED_NEWS.length > 0) {
+                    return resolve(window.EMBEDDED_NEWS);
+                }
+                const s = document.createElement('script');
+                s.src = 'news-data.js';
+                s.onload = () => resolve(Array.isArray(window.EMBEDDED_NEWS) ? window.EMBEDDED_NEWS : null);
+                s.onerror = () => resolve(null);
+                document.body.appendChild(s);
+            });
+        },
+
+        renderInitialDataset(newsData, openDeepLink = true) {
+            this.processData(newsData);
+            this.setupCategoryPills();
+            if (!this.filtersBound) {
+                this.setupYearFilter();
+                this.setupMonthFilter();
+                this.filtersBound = true;
+            } else {
+                this.populateMonthFilter();
+            }
+            this.applyFiltersAndRender();
+            if (this.spinner) this.spinner.classList.add('hidden');
+
+            if (openDeepLink && !this._deepLinkHandled) {
+                this._deepLinkHandled = true;
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const targetId = params.get('noticia');
+                    if (targetId && this.allNews.some(n => n.id === targetId)) {
+                        setTimeout(() => App.reader.open(targetId), 120);
+                    }
+                } catch (_) {}
+            }
+        },
+
         async init() {
             this.container = document.querySelector('.news-preview-container');
             this.paginationContainer = document.getElementById('pagination-controls');
@@ -916,6 +957,21 @@ const App = {
             this.noResultsEl = this.container?.querySelector('.no-results-message');
 
             if (!this.container) return;
+
+            let renderedFromCache = false;
+            let cachedRaw = null;
+
+            // 0. Renderização instantânea via cache local (Stale-While-Revalidate)
+            try {
+                cachedRaw = localStorage.getItem(this.CACHE_KEY);
+                if (cachedRaw) {
+                    const cachedData = JSON.parse(cachedRaw);
+                    if (Array.isArray(cachedData) && cachedData.length > 0) {
+                        this.renderInitialDataset(cachedData, true);
+                        renderedFromCache = true;
+                    }
+                }
+            } catch (_) {}
 
             try {
                 let newsData = null;
@@ -940,34 +996,28 @@ const App = {
                     }
                 }
 
-                // 3. Fallback inteligente para dados embutidos (funciona offline ou via file:///)
+                // 3. Fallback sob demanda (carrega news-data.js apenas se offline ou via file:///)
                 if (!newsData || !Array.isArray(newsData) || newsData.length === 0) {
-                    if (window.EMBEDDED_NEWS && Array.isArray(window.EMBEDDED_NEWS) && window.EMBEDDED_NEWS.length > 0) {
-                        newsData = window.EMBEDDED_NEWS;
-                    }
+                    newsData = await this.loadEmbeddedFallback();
                 }
 
                 if (!newsData || !Array.isArray(newsData) || newsData.length === 0) {
-                    throw new Error('Nenhuma fonte de dados de notícias disponível.');
+                    if (!renderedFromCache) {
+                        throw new Error('Nenhuma fonte de dados de notícias disponível.');
+                    }
+                    return;
                 }
 
-                this.processData(newsData);
-                this.setupCategoryPills();
-                this.setupYearFilter();
-                this.setupMonthFilter();
-                this.applyFiltersAndRender();
+                const freshRaw = JSON.stringify(newsData);
+                try { localStorage.setItem(this.CACHE_KEY, freshRaw); } catch (_) {}
 
-                // #3 Link Direto: abre automaticamente a notícia se ?noticia=ID estiver na URL
-                try {
-                    const params = new URLSearchParams(window.location.search);
-                    const targetId = params.get('noticia');
-                    if (targetId && this.allNews.some(n => n.id === targetId)) {
-                        setTimeout(() => App.reader.open(targetId), 150);
-                    }
-                } catch (_) {}
+                // Só re-renderiza se não veio do cache ou se houve novidades na rede
+                if (!renderedFromCache || freshRaw !== cachedRaw) {
+                    this.renderInitialDataset(newsData, true);
+                }
             } catch (error) {
                 console.error('Falha ao carregar notícias:', error);
-                if (this.noResultsEl) {
+                if (!renderedFromCache && this.noResultsEl) {
                     this.noResultsEl.innerHTML = `
                         <span>⚠️ Não foi possível carregar as notícias.</span><br>
                         <small style="color: var(--light-text-color); margin-top: 6px; display: inline-block;">
@@ -1268,7 +1318,7 @@ const App = {
                             <div class="hero-img-wrapper card-img-container"
                                  onclick="App.reader.open('${article.id}')"
                                  title="Clique para ler a matéria completa e ver as fotos">
-                                <img src="${mainImage}" alt="${article.altText || article.title}" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                                <img src="${mainImage}" alt="${article.altText || article.title}" ${isActive ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.onerror=null; this.src='${fallbackImg}'">
                                 <span class="badge-category-overlay">📂 ${article.category || 'Educação Básica'}</span>
                                 ${allImages.length > 1 ? `<span class="badge-gallery-count">📸 +${allImages.length - 1} fotos</span>` : ''}
                             </div>
@@ -1381,6 +1431,7 @@ const App = {
                             <img src="${mainImage}"
                                  alt="${article.altText || article.title}"
                                  loading="lazy"
+                                 decoding="async"
                                  onerror="this.onerror=null; this.src='${fallbackImg}'">
                             ${isRecent ? '<span class="badge-new-news badge-new-overlay" title="Publicada nos últimos 7 dias">✨ NOVA</span>' : ''}
                             ${hasVideo ? '<span class="badge-video-news badge-video-overlay" title="Contém vídeo do YouTube">▶️ Vídeo</span>' : ''}

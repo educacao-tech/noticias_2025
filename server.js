@@ -42,8 +42,30 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
-// Servir arquivos estáticos de upload de imagens
-app.use('/uploads', express.static(UPLOADS_DIR));
+// Servir arquivos estáticos de upload de imagens com cache HTTP de 7 dias
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d', etag: true }));
+
+// Cache em memória do banco de notícias (invalidado/atualizado automaticamente em saveNewsFile)
+let newsMemoryCache = null;
+
+async function getCachedNews() {
+    if (Array.isArray(newsMemoryCache)) return newsMemoryCache;
+    try {
+        const data = await fs.readFile(NEWS_FILE, 'utf8');
+        if (!data || data.trim() === '') {
+            newsMemoryCache = [];
+            return newsMemoryCache;
+        }
+        newsMemoryCache = JSON.parse(data);
+        return newsMemoryCache;
+    } catch (err) {
+        if (err.code === 'ENOENT') {
+            newsMemoryCache = [];
+            return newsMemoryCache;
+        }
+        throw err;
+    }
+}
 
 // Helper para inicializar arquivo de notícias e migrações
 async function initNewsFile() {
@@ -120,6 +142,7 @@ async function saveNewsFile(news) {
     })) : news;
 
     const jsonStr = JSON.stringify(normalized, null, 4);
+    newsMemoryCache = Array.isArray(normalized) ? normalized : null;
     await fs.writeFile(NEWS_FILE, jsonStr, 'utf8');
     try {
         const jsContent = `var EMBEDDED_NEWS = ${jsonStr};\nif (typeof window !== 'undefined') window.EMBEDDED_NEWS = EMBEDDED_NEWS;\nif (typeof module !== 'undefined' && module.exports) module.exports = EMBEDDED_NEWS;\n`;
@@ -377,12 +400,11 @@ app.post('/api/upload', authenticateToken, async (req, res) => {
 // Listar notícias (Pública para visitantes; aceita ?all=true para o painel admin)
 app.get('/api/news', async (req, res) => {
     try {
-        const data = await fs.readFile(NEWS_FILE, 'utf8');
-        if (!data || data.trim() === '') return res.json([]);
-        const json = JSON.parse(data);
+        const json = await getCachedNews();
 
         // Se req.query.all === 'true' (painel administrativo), retorna todas
         if (req.query.all === 'true') {
+            res.set('Cache-Control', 'no-store');
             return res.json(json);
         }
 
@@ -394,9 +416,9 @@ app.get('/api/news', async (req, res) => {
             return true;
         });
 
+        res.set('Cache-Control', 'public, max-age=30');
         res.json(visible);
     } catch (err) {
-        if (err.code === 'ENOENT') return res.json([]);
         console.error('❌ Erro ao ler news.json:', err);
         res.status(500).json({ message: 'Erro ao carregar notícias' });
     }

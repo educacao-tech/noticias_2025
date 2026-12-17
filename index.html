@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal de Notícias - Secretaria Municipal de Educação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#383d7f">
     <meta name="description" content="Acompanhe as últimas notícias, projetos, eventos e avisos escolares da nossa rede de ensino.">
     <!-- Metatags Open Graph & Redes Sociais -->
@@ -16,7 +18,7 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="style.css?v=21">
 </head>
 
 <body>
@@ -313,22 +315,35 @@
         </div>
     </div>
 
-    <!-- Dados embutidos para suporte offline / file:/// sem servidor -->
-    <script src="news-data.js"></script>
+    <!-- Script principal com defer (news-data.js carregado sob demanda apenas em fallback offline/file:///) -->
+    <script src="script.js?v=21" defer></script>
 
-    <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
-    <script src="script.js?v=20"></script></script></script></script></script></script></script></script></script></script>
-
-    <!-- Início do Plugin V-Libras -->
+    <!-- Início do Plugin V-Libras (carregamento adiado para não atrasar a abertura da página) -->
     <div vw class="enabled">
         <div vw-access-button class="active"></div>
         <div vw-plugin-wrapper>
             <div class="vw-plugin-top-wrapper"></div>
         </div>
     </div>
-    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
     <script>
-        new window.VLibras.Widget('https://vlibras.gov.br/app');
+        window.addEventListener('load', function () {
+            const loadVLibras = function () {
+                const s = document.createElement('script');
+                s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+                s.async = true;
+                s.onload = function () {
+                    if (window.VLibras) {
+                        new window.VLibras.Widget('https://vlibras.gov.br/app');
+                    }
+                };
+                document.body.appendChild(s);
+            };
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(loadVLibras, { timeout: 2000 });
+            } else {
+                setTimeout(loadVLibras, 1000);
+            }
+        });
     </script>
     <!-- Fim do Plugin V-Libras -->
 </body>
