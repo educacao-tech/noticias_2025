@@ -4270,3 +4270,113 @@ html[data-theme="dark"] mark {
     background: #272b5e;
     transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   🎞️ MINI-MANCHETES CLICÁVEIS NA BASE DO CARROSSEL (Desktop)
+   ========================================================================== */
+.hero-carousel-controls {
+    flex-wrap: nowrap;
+    padding: 0 14px 0 0;
+    gap: 12px;
+}
+
+.hero-carousel-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    flex: 1;
+    min-width: 0;
+}
+
+.hero-carousel-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    cursor: pointer;
+    text-align: left;
+    color: var(--light-text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    min-width: 0;
+}
+
+.hero-carousel-tab::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    transition: background-color 0.2s ease;
+}
+
+.hero-carousel-tab:hover {
+    background: rgba(var(--primary-color-rgb), 0.05);
+    color: var(--text-color);
+}
+
+.hero-carousel-tab.active {
+    background: rgba(var(--primary-color-rgb), 0.08);
+    color: var(--primary-color);
+}
+
+.hero-carousel-tab.active::before {
+    background: linear-gradient(90deg, #913032, #383d7f);
+}
+
+.hero-carousel-tab-thumb {
+    width: 44px;
+    height: 34px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+    opacity: 0.78;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hero-carousel-tab.active .hero-carousel-tab-thumb,
+.hero-carousel-tab:hover .hero-carousel-tab-thumb {
+    opacity: 1;
+    transform: scale(1.04);
+}
+
+.hero-carousel-tab-text {
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hero-carousel-tab.active .hero-carousel-tab-text {
+    font-weight: 700;
+}
+
+/* No desktop mostra as mini-manchetes e esconde as bolinhas simples */
+@media (min-width: 901px) {
+    .hero-carousel-dots {
+        display: none;
+    }
+    .hero-carousel-meta-controls {
+        flex-shrink: 0;
+        padding: 8px 0;
+    }
+}
+
+/* No mobile/tablet compacto, volta para as bolinhas limpas */
+@media (max-width: 900px) {
+    .hero-carousel-tabs {
+        display: none;
+    }
+    .hero-carousel-controls {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+    }
+}

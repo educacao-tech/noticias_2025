@@ -682,6 +682,8 @@ const App = {
                 .map((article, idx) => App.news.buildHeroSlideHtml(article, idx, idx === 0))
                 .join('');
 
+            const fallbackThumb = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=300&q=70';
+
             const dotsHtml = hasMultiple ? this.items.map((article, idx) => {
                 const safeTitle = (article.title || `Slide ${idx + 1}`).replace(/"/g, '&quot;');
                 return `
@@ -690,6 +692,22 @@ const App = {
                             onclick="App.carousel.goTo(${idx})"
                             aria-label="Ir para notícia ${idx + 1}: ${safeTitle}"
                             title="${safeTitle}">
+                    </button>
+                `;
+            }).join('') : '';
+
+            const miniTabsHtml = hasMultiple ? this.items.map((article, idx) => {
+                const safeTitle = (article.title || `Notícia ${idx + 1}`).replace(/"/g, '&quot;');
+                const thumbImg = App.news.resolveImageUrl(article.imageUrl) || fallbackThumb;
+                return `
+                    <button type="button"
+                            class="hero-carousel-tab ${idx === 0 ? 'active' : ''}"
+                            onclick="App.carousel.goTo(${idx})"
+                            role="tab"
+                            aria-selected="${idx === 0}"
+                            title="${safeTitle}">
+                        <img src="${thumbImg}" alt="" class="hero-carousel-tab-thumb" loading="lazy" onerror="this.onerror=null; this.src='${fallbackThumb}'">
+                        <span class="hero-carousel-tab-text">${article.title || `Notícia ${idx + 1}`}</span>
                     </button>
                 `;
             }).join('') : '';
@@ -719,6 +737,9 @@ const App = {
 
                     ${hasMultiple ? `
                         <div class="hero-carousel-controls">
+                            <div class="hero-carousel-tabs" role="tablist" aria-label="Manchetes em destaque">
+                                ${miniTabsHtml}
+                            </div>
                             <div class="hero-carousel-dots" role="tablist" aria-label="Selecionar notícia do carrossel">
                                 ${dotsHtml}
                             </div>
@@ -773,6 +794,13 @@ const App = {
             const dots = this.container.querySelectorAll('.hero-carousel-dot');
             dots.forEach((dot, idx) => {
                 dot.classList.toggle('active', idx === this.currentIndex);
+            });
+
+            const tabs = this.container.querySelectorAll('.hero-carousel-tab');
+            tabs.forEach((tab, idx) => {
+                const isActive = idx === this.currentIndex;
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-selected', String(isActive));
             });
 
             const counter = document.getElementById('hero-carousel-counter');
