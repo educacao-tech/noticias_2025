@@ -1691,6 +1691,18 @@ const App = {
         init() {
             this.initBackToTop();
             this.initGridColumns();
+            this.initStickyFilters();
+        },
+
+        initStickyFilters() {
+            const bar = document.querySelector('.compact-filters-bar');
+            if (!bar) return;
+            const onScroll = () => {
+                const stuck = window.scrollY > 90 && bar.getBoundingClientRect().top <= 2;
+                bar.classList.toggle('is-stuck', stuck);
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
         },
 
         changeGridColumns(mode) {
