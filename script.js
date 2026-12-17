@@ -1282,11 +1282,6 @@ const App = {
                                     <button type="button" class="btn-card-read" ${heroReadAction} style="padding: 10px 18px; font-size: 0.95rem;">
                                         ${heroBtnText}
                                     </button>
-                                    ${hasExternal ? `
-                                        <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir página no portal da Prefeitura" style="padding: 10px 14px; font-size: 0.88rem;">
-                                            🌐 Site Oficial ↗
-                                        </a>
-                                    ` : ''}
                                 </div>
                                 <div style="display: flex; gap: 8px;">
                                     <button class="card-tool-btn" onclick="App.speech.speak('${encodeURIComponent(article.title + '. ' + article.description)}'); App.views.record('${article.id}')" title="Ouvir em voz alta">
@@ -1409,11 +1404,6 @@ const App = {
                             <button type="button" class="btn-card-read" onclick="App.reader.open('${article.id}')">
                                 📖 Ler Matéria Completa →
                             </button>
-                            ${hasExternal ? `
-                                <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="btn-card-external" onclick="App.views.record('${article.id}')" title="Abrir matéria oficial externa">
-                                    Site Oficial ↗
-                                </a>
-                            ` : ''}
                         </div>
 
                         <!-- Barra de Ferramentas / Social / Voz -->

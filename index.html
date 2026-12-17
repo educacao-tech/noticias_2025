@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
 </head>
 
 <body>
@@ -25,7 +25,7 @@
     <header class="accessibility-bar-container compact-topbar" aria-label="Barra superior institucional">
         <div class="accessibility-bar">
             <div class="topbar-brand-left">
-                <a href="https://www.batatais.sp.gov.br" target="_blank" rel="noopener noreferrer" class="topbar-brand-link" title="Prefeitura de Batatais">
+                <a href="javascript:void(0)" onclick="App.news.resetAllFilters(); window.scrollTo({top: 0, behavior: 'smooth'});" class="topbar-brand-link" title="Início do Portal de Notícias">
                     <span>🏛️</span>
                     <span>Secretaria Municipal de Educação • Batatais</span>
                 </a>
@@ -253,8 +253,8 @@
                 <button type="button" class="reader-action-btn print" onclick="App.reader.printArticle()" title="Imprimir ou salvar esta matéria em PDF">
                     <span class="btn-icon">🖨️</span> Imprimir / PDF
                 </button>
-                <a id="reader-external-btn" href="#" target="_blank" rel="noopener noreferrer" class="reader-action-btn external hidden">
-                    <span class="btn-icon">🌐</span> Site Oficial da Prefeitura ↗
+                <a id="reader-external-btn" href="#" target="_blank" rel="noopener noreferrer" class="reader-action-btn external hidden" title="Abrir publicação original no site oficial da Prefeitura">
+                    <span class="btn-icon">🌐</span> Site Oficial ↗
                 </a>
             </div>
 
@@ -317,7 +317,7 @@
     <script src="news-data.js"></script>
 
     <!-- Script principal com busca, paginação, áudio, lightbox e métricas -->
-    <script src="script.js?v=17"></script></script></script></script></script></script></script>
+    <script src="script.js?v=18"></script></script></script></script></script></script></script></script>
 
     <!-- Início do Plugin V-Libras -->
     <div vw class="enabled">
